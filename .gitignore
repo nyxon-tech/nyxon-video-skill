@@ -1,0 +1,12 @@
+node_modules/
+scripts/node_modules/
+renders/
+snapshots/
+work/
+*.wav
+.DS_Store
+__pycache__/
+*.pyc
+*.local.*
+.env
+/graft/

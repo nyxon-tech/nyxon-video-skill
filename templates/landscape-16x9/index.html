@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Landscape template (1920×1080, 20 s)</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/brand/theme.css" />
+    <!--
+      House 16:9 template (booth monitor, YouTube, website hero, presentation). Colours/logo: assets/brand/.
+      Edit the ✏️ blocks. Put a website screenshot at assets/img/shot.jpg (scripts/screenshot.mjs)
+      to show a real product page in the browser frame.
+      Loop-friendly: the last second fades to the same empty sky the video starts with.
+    -->
+    <style>
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Medium.ttf") format("truetype"); font-weight: 500; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-ExtraBold.ttf") format("truetype"); font-weight: 800; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); }
+      #root { position:relative; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:var(--font); font-weight:500; direction:rtl; }
+      .full { position:absolute; inset:0; }
+      .scene { position:absolute; inset:0; }
+
+      #bg { background: radial-gradient(ellipse 90% 80% at 50% 40%, var(--bg-hi) 0%, var(--bg-mid) 55%, var(--bg) 100%); }
+      #grid { background-image: linear-gradient(rgba(var(--light-rgb),.05) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--light-rgb),.05) 1px, transparent 1px); background-size: 80px 80px; }
+      .st { position:absolute; border-radius:50%; background:var(--light); }
+      .blob { position:absolute; width:900px; height:900px; border-radius:50%; background: radial-gradient(circle, rgba(var(--accent-rgb),.30) 0%, rgba(var(--accent-rgb),0) 65%); }
+
+      #hud-logo { position:absolute; right:110px; top:58px; width:170px; height:37px; opacity:0; }
+      #hud-logo img, #s1-logo img, #cta-logo img { width:100%; height:100%; display:block; }
+      #hud-contact { position:absolute; right:110px; bottom:56px; direction:ltr; display:flex; gap:26px; font-weight:700; font-size:24px; color:var(--muted); opacity:0; }
+      #hud-contact span { color:var(--text); }
+
+      #s1-logo { position:absolute; left:610px; top:420px; width:700px; height:154px; }
+      #s1-logo img { filter: drop-shadow(0 0 24px rgba(var(--accent-rgb),.8)); }
+      #s1-tag { position:absolute; left:0; right:0; top:640px; text-align:center; font-size:46px; color:var(--muted); }
+
+      .kicker { display:inline-flex; align-items:center; gap:14px; padding:14px 30px; border-radius:999px; background:rgba(var(--accent-rgb),.16); border:1.5px solid rgba(var(--light-rgb),.38); color:var(--light); font-weight:700; font-size:28px; }
+      .kicker i { width:12px; height:12px; border-radius:50%; background:var(--light); box-shadow:0 0 14px var(--light); }
+      .h-lg { white-space:nowrap; font-weight:800; font-size:92px; line-height:1.25; }
+      .grad { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+      .p-md { font-size:34px; line-height:1.65; color:var(--muted); }
+
+      #s2-text { position:absolute; right:110px; top:250px; width:760px; }
+      .browser { position:absolute; left:110px; top:230px; width:900px; height:600px; border-radius:26px; overflow:hidden; background:var(--bg-mid); border:1.5px solid var(--line); box-shadow:0 40px 100px rgba(0,0,0,.55); }
+      .browser .bar { height:56px; display:flex; align-items:center; gap:10px; padding:0 22px; background:var(--bg-hi); direction:ltr; }
+      .browser .bar i { width:14px; height:14px; border-radius:50%; background:rgba(var(--light-rgb),.25); }
+      .browser .bar span { margin-left:18px; font-size:20px; color:var(--muted); }
+      .browser .vp { position:absolute; left:0; top:56px; right:0; bottom:0; overflow:hidden;
+        background: radial-gradient(ellipse at 30% 30%, rgba(var(--accent-rgb),.45), var(--bg-mid) 70%); }
+      .browser .vp img { position:absolute; left:0; top:0; width:100%; height:auto; }
+
+      #s3-row { position:absolute; left:110px; right:110px; top:330px; display:flex; flex-direction:row; gap:40px; }
+      .feat { flex:1; padding:44px 40px; border-radius:36px; background:var(--glass); border:1.5px solid var(--line); box-shadow:0 30px 80px rgba(0,0,0,.45); }
+      .feat .n { width:84px; height:84px; border-radius:24px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:44px; background:linear-gradient(145deg, rgba(var(--accent-rgb),.95), rgba(var(--accent-rgb),.45)); box-shadow:0 0 30px rgba(var(--accent-rgb),.5); }
+      .feat b { display:block; margin-top:30px; font-weight:800; font-size:44px; }
+      .feat span { display:block; margin-top:12px; font-size:30px; line-height:1.6; color:var(--muted); }
+      #s3-title { position:absolute; right:110px; top:180px; }
+
+      #s4 .wrap { position:absolute; left:0; right:0; top:300px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+      #cta-logo { width:520px; height:114px; }
+      .cta-h { margin-top:56px; white-space:nowrap; font-weight:800; font-size:76px; }
+      .cta-c { margin-top:26px; direction:ltr; font-weight:800; font-size:44px; color:var(--light); }
+      #fade { background:var(--bg); opacity:0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+      <div id="bg" class="full"></div>
+      <div id="grid" class="full"></div>
+      <div id="blob-a" class="blob" style="left:-200px; top:-300px;"></div>
+      <div id="blob-b" class="blob" style="right:-260px; bottom:-380px;"></div>
+      <div id="stars" class="full"></div>
+
+      <div id="hud-logo"><img src="assets/brand/logo.svg" alt="logo" /></div>
+      <!-- ✏️ contact line -->
+      <div id="hud-contact"><span>{{SITE}}</span>·<span>{{HANDLE}}</span></div>
+
+      <!-- S1 · logo 0–3.6 -->
+      <div id="s1" class="scene clip" data-start="0" data-duration="3.6" data-track-index="2">
+        <div id="s1-logo"><img src="assets/brand/logo.svg" alt="logo" /></div>
+        <!-- ✏️ -->
+        <div id="s1-tag">{{TAGLINE}}</div>
+      </div>
+
+      <!-- S2 · product + browser 3.5–10 -->
+      <div id="s2" class="scene clip" data-start="3.5" data-duration="6.5" data-track-index="2">
+        <div id="s2-text">
+          <!-- ✏️ product name and pitch -->
+          <div class="kicker s2-a"><i></i>محصول {{NAME}}</div>
+          <div class="h-lg s2-a" style="margin-top:34px;">نام محصول</div>
+          <div class="h-lg grad s2-a">یک وعدهٔ کوتاه</div>
+          <div class="p-md s2-a" style="margin-top:26px;">دو خط توضیح ساده: این محصول چه مشکلی را حل می‌کند و برای چه کسی است.</div>
+        </div>
+        <div class="browser" id="s2-browser">
+          <div class="bar"><i></i><i></i><i></i><span>{{SITE}}</span></div>
+          <div class="vp"><img id="s2-shot" src="assets/img/shot.jpg" alt="" /></div>
+        </div>
+      </div>
+
+      <!-- S3 · three features 9.9–15.5 -->
+      <div id="s3" class="scene clip" data-start="9.9" data-duration="5.6" data-track-index="2">
+        <div id="s3-title" class="h-lg" style="font-size:72px;">چرا <span class="grad">{{NAME}}؟</span></div>
+        <div id="s3-row">
+          <!-- ✏️ -->
+          <div class="feat"><div class="n">۱</div><b>ویژگی اول</b><span>یک جملهٔ کوتاه دربارهٔ فایده</span></div>
+          <div class="feat"><div class="n">۲</div><b>ویژگی دوم</b><span>یک جملهٔ کوتاه دربارهٔ فایده</span></div>
+          <div class="feat"><div class="n">۳</div><b>ویژگی سوم</b><span>یک جملهٔ کوتاه دربارهٔ فایده</span></div>
+        </div>
+      </div>
+
+      <!-- S4 · CTA 15.4–20 -->
+      <div id="s4" class="scene clip" data-start="15.4" data-duration="4.6" data-track-index="2">
+        <div class="wrap">
+          <div id="cta-logo" class="s4-a"><img src="assets/brand/logo.svg" alt="logo" /></div>
+          <!-- ✏️ -->
+          <div class="cta-h s4-a">یک جملهٔ پایانی <span class="grad">به‌یادماندنی</span></div>
+          <div class="cta-c s4-a">{{SITE}}</div>
+        </div>
+      </div>
+
+      <div id="fade" class="full"></div>
+      <!-- music: new-project.sh generates assets/audio/bgm.mp3 to match the scene clock (references/audio.md) -->
+      <audio id="bgm" src="assets/audio/bgm.mp3" data-start="0" data-duration="20" data-track-index="8" data-volume="0.85"></audio>
+    </div>
+
+    <script>
+      const D = 20, T_P = 3.5, T_F = 9.9, T_CTA = 15.4;
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const rnd = mulberry32(1405);
+      const starsEl = document.getElementById("stars"), stars = [];
+      for (let i = 0; i < 150; i++) {
+        const s = document.createElement("div"); s.className = "st";
+        const size = rnd() < 0.1 ? 3 + rnd() * 2 : 1 + rnd() * 1.6;
+        s.style.left = (rnd() * 1920).toFixed(1) + "px"; s.style.top = (rnd() * 1080).toFixed(1) + "px";
+        s.style.width = s.style.height = size.toFixed(2) + "px"; s.style.opacity = "0";
+        starsEl.appendChild(s); stars.push({ el: s, base: 0.25 + rnd() * 0.55, ph: rnd() });
+      }
+
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+      const IN = (sel, t, o = {}) => tl.fromTo(sel, { y: o.y ?? 50, opacity: 0 }, { y: 0, opacity: 1, duration: o.d ?? 0.8, stagger: o.st ?? 0, ease: o.ease ?? "power3.out" }, t);
+      const OUT = (sel, t, o = {}) => tl.to(sel, { y: o.y ?? -40, opacity: 0, duration: o.d ?? 0.45, stagger: o.st ?? 0, ease: "power2.in" }, t);
+
+      stars.forEach((s) => { tl.to(s.el, { opacity: s.base, duration: 1, ease: "sine.out" }, 0.1 + s.ph); tl.to(s.el, { opacity: 0, duration: 0.8 }, D - 1.0); });
+      tl.fromTo("#blob-a", { x: 0, y: 0 }, { x: 420, y: 220, duration: D / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      tl.fromTo("#blob-b", { x: 0, y: 0 }, { x: -480, y: -260, duration: D / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+
+      // S1
+      tl.fromTo("#s1-logo", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 1.3, ease: "expo.out" }, 0.3);
+      IN("#s1-tag", 1.2, { y: 30 });
+      OUT(["#s1-logo", "#s1-tag"], T_P - 0.5, { st: 0.06 });
+      tl.to(["#hud-logo", "#hud-contact"], { opacity: 1, duration: 0.8 }, T_P);
+
+      // S2
+      IN("#s2 .s2-a", T_P + 0.2, { st: 0.14 });
+      tl.fromTo("#s2-browser", { opacity: 0, x: -80, rotationY: 8 }, { opacity: 1, x: 0, rotationY: 0, duration: 1.1, ease: "expo.out" }, T_P + 0.4);
+      tl.fromTo("#s2-shot", { scale: 1, transformOrigin: "50% 0%" }, { scale: 1.1, duration: T_F - T_P - 1.0, ease: "sine.inOut" }, T_P + 0.8);
+      OUT(["#s2 .s2-a", "#s2-browser"], T_F - 0.5, { st: 0.04 });
+
+      // S3
+      IN("#s3-title", T_F + 0.1);
+      IN("#s3 .feat", T_F + 0.35, { y: 80, st: 0.22, d: 0.9 });
+      OUT(["#s3-title", "#s3 .feat"], T_CTA - 0.5, { st: 0.05 });
+
+      // S4 + loop seam
+      IN("#s4 .s4-a", T_CTA + 0.1, { y: 40, st: 0.14 });
+      tl.to(["#hud-logo", "#hud-contact"], { opacity: 0, duration: 0.6 }, D - 1.2);
+      OUT("#s4 .s4-a", D - 1.1, { st: 0.04 });
+      tl.set({}, {}, D);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

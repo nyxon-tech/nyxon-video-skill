@@ -1,0 +1,9 @@
+{
+  "name": "nyxon-video-skill-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Helpers for the NYXON video skill: website screenshots and deterministic WebGL/animation capture.",
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

@@ -1,0 +1,8 @@
+interface:
+  display_name: "NYXON Video"
+  short_description: "Make and edit any video: reels, Shorts, YouTube, motion graphics"
+  brand_color: "#5B57E6"
+  default_prompt: "Use $nyxon-video to make or edit this video. Look at the media first, keep originals untouched, render with HyperFrames, run QA and look at the contact sheet before delivering."
+
+policy:
+  allow_implicit_invocation: true

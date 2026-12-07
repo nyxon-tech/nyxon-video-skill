@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>NYXON · Expo Story</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Medium.ttf") format("truetype"); font-weight: 500; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-ExtraBold.ttf") format("truetype"); font-weight: 800; }
+
+      :root {
+        --void: #090b14;
+        --star: #a8b2ff;
+        --accent: #5b57e6;
+        --cream: #f3f0e8;
+        --soft: #c9ccdc;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--void); }
+      #root {
+        position: relative; width: 100%; height: 100%; overflow: hidden;
+        background: var(--void); color: var(--cream);
+        font-family: "Vazirmatn", sans-serif; font-weight: 500;
+      }
+      .full { position: absolute; inset: 0; }
+
+      /* ---------- photo layers ---------- */
+      .photo { position: absolute; inset: 0; overflow: hidden; }
+      .photo .ph {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; opacity: 0;
+      }
+      #grade-tint { background: var(--accent); mix-blend-mode: soft-light; opacity: 0.42; }
+      #grade-dim { background: rgba(9, 11, 20, 0.26); }
+      #scrim {
+        background:
+          linear-gradient(180deg, rgba(9,11,20,0.92) 0%, rgba(9,11,20,0.35) 22%, rgba(9,11,20,0.15) 42%, rgba(9,11,20,0.45) 64%, rgba(9,11,20,0.94) 100%);
+      }
+      #vignette { background: radial-gradient(ellipse 85% 70% at 50% 48%, rgba(0,0,0,0) 55%, rgba(5,6,12,0.75) 100%); }
+      #leak {
+        background: radial-gradient(circle at 50% 50%, rgba(168,178,255,0.55) 0%, rgba(91,87,230,0.35) 30%, rgba(91,87,230,0) 62%);
+        mix-blend-mode: screen; opacity: 0;
+      }
+      #photo-veil { background: var(--void); opacity: 0; }
+
+      /* ---------- sky ---------- */
+      #sky { background: radial-gradient(ellipse 120% 70% at 50% 45%, #141833 0%, #0c0f1f 45%, var(--void) 80%); }
+      .st { position: absolute; border-radius: 50%; background: var(--star); }
+      #constellation { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+      #constellation line { stroke: var(--star); stroke-width: 1.6; stroke-linecap: round; opacity: 0.55; }
+      #constellation circle { fill: var(--cream); }
+      #halo {
+        position: absolute; left: 140px; top: 560px; width: 800px; height: 800px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(91,87,230,0.55) 0%, rgba(91,87,230,0.18) 38%, rgba(91,87,230,0) 68%);
+        opacity: 0;
+      }
+
+      /* ---------- brand frame decor ---------- */
+      .arc { position: absolute; border: 1.5px solid rgba(168,178,255,0.16); border-radius: 50%; }
+      .plus { position: absolute; color: rgba(168,178,255,0.55); font-size: 34px; font-weight: 500; line-height: 1; }
+      .vline { position: absolute; width: 1.5px; background: linear-gradient(180deg, rgba(168,178,255,0), rgba(168,178,255,0.45), rgba(168,178,255,0)); }
+
+      /* ---------- logo ---------- */
+      #logo-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+      #logo-wrap { width: 760px; height: 167px; }
+      #logo-svg { width: 760px; height: 167px; overflow: visible; filter: drop-shadow(0 0 18px rgba(91,87,230,0.85)) drop-shadow(0 0 46px rgba(91,87,230,0.45)); }
+
+      /* ---------- text ---------- */
+      .rtl { direction: rtl; unicode-bidi: isolate; }
+      .ltr { direction: ltr; unicode-bidi: isolate; }
+      .center-col { position: absolute; left: 70px; right: 70px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+      .pill {
+        display: inline-block; padding: 18px 38px; border-radius: 999px;
+        background: rgba(20, 22, 44, 0.62); border: 1.5px solid rgba(168,178,255,0.35);
+        color: var(--star); font-weight: 700; font-size: 34px; line-height: 1.35;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 0 30px rgba(91,87,230,0.35);
+      }
+      .h1 { white-space: nowrap; font-weight: 800; font-size: 112px; line-height: 1.22; color: var(--cream); text-shadow: 0 6px 40px rgba(0,0,0,0.55); }
+      .h1.grad {
+        background: linear-gradient(90deg, #c9d0ff 0%, var(--star) 35%, #8b86ff 65%, var(--accent) 100%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+        text-shadow: none; filter: drop-shadow(0 3px 6px rgba(5,6,14,0.95)) drop-shadow(0 0 22px rgba(91,87,230,0.5));
+      }
+      .sub { font-weight: 500; font-size: 52px; line-height: 1.55; color: var(--soft); text-shadow: 0 4px 24px rgba(0,0,0,0.7); }
+      .sub b { color: var(--cream); font-weight: 800; }
+
+      /* booth badge */
+      #booth {
+        width: 880px; padding: 40px 44px 44px; border-radius: 44px;
+        background: rgba(16, 18, 36, 0.62); border: 1.5px solid rgba(168,178,255,0.32);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 60px rgba(91,87,230,0.28);
+        display: flex; flex-direction: column; align-items: center;
+      }
+      #container-svg { width: 640px; height: 300px; overflow: visible; }
+      .here { margin-top: 18px; font-weight: 800; font-size: 66px; color: var(--cream); line-height: 1.3; }
+      .here-sub { margin-top: 6px; font-weight: 700; font-size: 38px; color: var(--star); line-height: 1.4; }
+      #pin { position: absolute; width: 86px; height: 110px; }
+
+      /* info cards */
+      .card {
+        width: 920px; display: flex; flex-direction: row; align-items: center; gap: 34px;
+        padding: 34px 40px; border-radius: 38px; margin-bottom: 34px;
+        background: rgba(16, 18, 36, 0.6); border: 1.5px solid rgba(168,178,255,0.3);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+        text-align: right;
+      }
+      .ic {
+        flex: 0 0 116px; width: 116px; height: 116px; border-radius: 30px;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(145deg, rgba(91,87,230,0.95), rgba(91,87,230,0.45));
+        box-shadow: 0 0 34px rgba(91,87,230,0.6);
+      }
+      .ic svg { width: 62px; height: 62px; }
+      .card-txt { flex: 1 1 auto; display: flex; flex-direction: column; }
+      .lbl { font-weight: 700; font-size: 32px; color: var(--star); line-height: 1.4; }
+      .val { font-weight: 800; font-size: 50px; color: var(--cream); line-height: 1.38; }
+      .val.small { font-size: 38px; line-height: 1.5; font-weight: 700; }
+
+      /* outro */
+      .invite { font-weight: 800; font-size: 64px; line-height: 1.45; color: var(--cream); }
+      .slogan { font-weight: 500; font-size: 44px; line-height: 1.5; color: var(--soft); }
+      .handles {
+        display: inline-block; padding: 18px 40px; border-radius: 999px;
+        background: rgba(91,87,230,0.18); border: 1.5px solid rgba(168,178,255,0.4);
+        font-weight: 700; font-size: 40px; color: var(--cream); letter-spacing: 0.5px;
+      }
+      .handles span { color: var(--star); }
+      .divider { width: 120px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, rgba(91,87,230,0), var(--star), rgba(91,87,230,0)); }
+
+      #grain { opacity: 0.07; mix-blend-mode: overlay; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+
+      <!-- ===== BACKGROUND: night sky (always under everything) ===== -->
+      <div id="sky" class="full"></div>
+      <div id="stars" class="full"></div>
+      <div id="halo"></div>
+      <svg id="constellation" viewBox="0 0 1080 1920">
+        <g id="cons-lines">
+          <line x1="190" y1="430" x2="330" y2="300" />
+          <line x1="330" y1="300" x2="500" y2="350" />
+          <line x1="500" y1="350" x2="640" y2="250" />
+          <line x1="640" y1="250" x2="860" y2="330" />
+          <line x1="860" y1="330" x2="910" y2="520" />
+          <line x1="170" y1="1520" x2="320" y2="1640" />
+          <line x1="320" y1="1640" x2="520" y2="1590" />
+          <line x1="520" y1="1590" x2="700" y2="1690" />
+          <line x1="700" y1="1690" x2="900" y2="1560" />
+        </g>
+        <g id="cons-dots">
+          <circle cx="190" cy="430" r="4" /><circle cx="330" cy="300" r="5" /><circle cx="500" cy="350" r="4" />
+          <circle cx="640" cy="250" r="6" /><circle cx="860" cy="330" r="4" /><circle cx="910" cy="520" r="5" />
+          <circle cx="170" cy="1520" r="4" /><circle cx="320" cy="1640" r="5" /><circle cx="520" cy="1590" r="4" />
+          <circle cx="700" cy="1690" r="6" /><circle cx="900" cy="1560" r="4" />
+        </g>
+      </svg>
+
+      <!-- ===== PHOTO MONTAGE (later slots stack on top) ===== -->
+      <div id="p1" class="photo clip" data-start="1.6" data-duration="2.4" data-track-index="1"><img class="ph" src="assets/img/night-panorama.jpg" alt="" /></div>
+      <div id="p2" class="photo clip" data-start="3.55" data-duration="2.0" data-track-index="2"><img class="ph" src="assets/img/entrance-plaza.jpg" alt="" /></div>
+      <div id="p3" class="photo clip" data-start="5.1" data-duration="1.75" data-track-index="1"><img class="ph" src="assets/img/ferdowsi-hall.jpg" alt="" /></div>
+      <div id="p4" class="photo clip" data-start="6.4" data-duration="1.75" data-track-index="2"><img class="ph" src="assets/img/aisle-research.jpg" alt="" /></div>
+      <div id="p5" class="photo clip" data-start="7.7" data-duration="1.75" data-track-index="1"><img class="ph" src="assets/img/hall-interior.jpg" alt="" /></div>
+      <div id="p6" class="photo clip" data-start="9.0" data-duration="2.05" data-track-index="2"><img class="ph" src="assets/img/hall-research.jpg" alt="" /></div>
+      <div id="p7" class="photo clip" data-start="10.6" data-duration="2.25" data-track-index="1"><img class="ph" src="assets/img/entrance-gate.jpg" alt="" /></div>
+      <div id="p8" class="photo clip" data-start="12.4" data-duration="2.6" data-track-index="2"><img class="ph" src="assets/img/aerial.jpg" alt="" /></div>
+
+      <!-- grade stack over photos -->
+      <div id="grade" class="full">
+        <div id="grade-dim" class="full"></div>
+        <div id="grade-tint" class="full"></div>
+      </div>
+      <div id="photo-veil" class="full"></div>
+      <div id="scrim" class="full"></div>
+      <div id="vignette" class="full"></div>
+      <div id="leak" class="full"></div>
+
+      <!-- ===== brand frame decor (persistent) ===== -->
+      <div id="decor" class="full">
+        <div class="arc" data-layout-allow-overflow style="left:-420px; top:-520px; width:900px; height:900px;"></div>
+        <div class="arc" data-layout-allow-overflow style="left:640px; top:1500px; width:900px; height:900px;"></div>
+        <div class="plus" data-layout-allow-overflow style="left:70px; top:270px;">+</div>
+        <div class="plus" data-layout-allow-overflow style="left:984px; top:1612px;">+</div>
+        <div class="vline" style="left:996px; top:330px; height:220px;"></div>
+        <div class="vline" style="left:84px; top:1360px; height:220px;"></div>
+      </div>
+
+      <!-- ===== LOGO (intro hero -> header -> outro) ===== -->
+      <div id="logo-stage">
+        <div id="logo-wrap">
+          {{LOGO_SVG}}
+        </div>
+      </div>
+
+      <!-- ===== SCENE 2: label + headline (2.2 – 5.1) ===== -->
+      <div id="s2" class="clip full" data-start="2.15" data-duration="3.05" data-track-index="5">
+        <div id="s2-shade" style="position:absolute; left:-80px; right:-80px; top:640px; height:520px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(7,8,18,0.72) 0%, rgba(7,8,18,0.35) 55%, rgba(7,8,18,0) 100%);"></div>
+        <div class="center-col rtl" style="top:430px;">
+          <div id="s2-pill" class="pill">هفتهٔ پژوهش و فناوری · نمایشگاه بین‌المللی مشهد</div>
+        </div>
+        <div class="center-col rtl" style="top:760px;">
+          <div id="s2-l1" class="h1">تیم نیکسون فردا</div>
+          <div id="s2-l2" class="h1 grad">در نمایشگاه پژوهش</div>
+        </div>
+      </div>
+
+      <!-- ===== SCENE 3: booth badge + subtitle (5.15 – 9.05) ===== -->
+      <div id="s3" class="clip full" data-start="5.15" data-duration="3.95" data-track-index="5">
+        <div class="center-col rtl" style="top:470px;">
+          <div id="booth">
+            <svg id="container-svg" viewBox="0 0 640 300">
+              <defs>
+                <linearGradient id="cg-body" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#2b2f63" /><stop offset="1" stop-color="#171a38" />
+                </linearGradient>
+                <radialGradient id="bulb-glow"><stop offset="0" stop-color="#fff4cf" stop-opacity="1" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
+              </defs>
+              <!-- string lights cable -->
+              <path id="cable" d="M40 70 Q 180 118 320 74 Q 460 118 600 70" fill="none" stroke="#6c6f99" stroke-width="2.5" />
+              <g id="bulbs">
+                <g class="bulb"><circle class="bg" cx="74" cy="84" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="74" cy="84" r="7" fill="#4a4c70" /></g>
+                <g class="bulb"><circle class="bg" cx="128" cy="97" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="128" cy="97" r="7" fill="#4a4c70" /></g>
+                <g class="bulb"><circle class="bg" cx="186" cy="100" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="186" cy="100" r="7" fill="#4a4c70" /></g>
+                <g class="bulb"><circle class="bg" cx="246" cy="92" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="246" cy="92" r="7" fill="#4a4c70" /></g>
+                <g class="bulb"><circle class="bg" cx="320" cy="80" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="320" cy="80" r="7" fill="#4a4c70" /></g>
+                <g class="bulb"><circle class="bg" cx="394" cy="92" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="394" cy="92" r="7" fill="#4a4c70" /></g>
+                <g class="bulb"><circle class="bg" cx="454" cy="100" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="454" cy="100" r="7" fill="#4a4c70" /></g>
+                <g class="bulb"><circle class="bg" cx="512" cy="97" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="512" cy="97" r="7" fill="#4a4c70" /></g>
+                <g class="bulb"><circle class="bg" cx="566" cy="84" r="22" fill="url(#bulb-glow)" /><circle class="b" cx="566" cy="84" r="7" fill="#4a4c70" /></g>
+              </g>
+              <!-- container body -->
+              <rect x="70" y="130" width="500" height="150" rx="8" fill="url(#cg-body)" stroke="#5b57e6" stroke-width="2.5" />
+              <g stroke="#3a3e78" stroke-width="3">
+                <line x1="110" y1="140" x2="110" y2="270" /><line x1="150" y1="140" x2="150" y2="270" /><line x1="190" y1="140" x2="190" y2="270" />
+                <line x1="450" y1="140" x2="450" y2="270" /><line x1="490" y1="140" x2="490" y2="270" /><line x1="530" y1="140" x2="530" y2="270" />
+              </g>
+              <!-- glass front / window glow -->
+              <rect id="win" x="222" y="196" width="196" height="84" rx="4" fill="#a8b2ff" opacity="0.12" />
+              <!-- sign plate -->
+              <rect id="sign-plate" x="210" y="146" width="220" height="42" rx="10" fill="#0d0f20" stroke="#a8b2ff" stroke-opacity="0.5" stroke-width="2" />
+              <svg id="sign-logo" x="236" y="153" width="168" height="28" viewBox="0 0 1139 249.75"><use href="#nyx-glyphs" /></svg>
+              <!-- ground glow -->
+              <ellipse cx="320" cy="290" rx="280" ry="10" fill="#5b57e6" opacity="0.35" />
+            </svg>
+            <div id="here" class="here">ما اینجاییم!</div>
+            <div id="here-sub" class="here-sub">کانتینر کارخانهٔ نوآوری مشهد</div>
+          </div>
+        </div>
+        <div class="center-col rtl" style="top:1270px;">
+          <div id="s3-sub" class="sub"><div>در غرفهٔ <b>کارخانهٔ نوآوری مشهد</b></div><div>منتظر دیدارتون هستیم.</div></div>
+        </div>
+      </div>
+
+      <!-- ===== SCENE 4: three glass info cards (9.1 – 12.55) ===== -->
+      <div id="s4" class="clip full" data-start="9.1" data-duration="3.5" data-track-index="5">
+        <div class="center-col rtl" style="top:560px;">
+          <div class="card" id="c1">
+            <div class="ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#f3f0e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /><circle cx="12" cy="15" r="1.6" fill="#f3f0e8" /></svg>
+            </div>
+            <div class="card-txt"><div class="lbl">زمان</div><div class="val">فردا، جمعه ۱۳ آذر</div></div>
+          </div>
+          <div class="card" id="c2">
+            <div class="ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#f3f0e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.2 2" /></svg>
+            </div>
+            <div class="card-txt"><div class="lbl">ساعت بازدید</div><div class="val">۱۰ صبح الی ۲۰</div></div>
+          </div>
+          <div class="card" id="c3">
+            <div class="ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#f3f0e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9.5" r="2.6" /></svg>
+            </div>
+            <div class="card-txt"><div class="lbl">مکان</div><div class="val small"><div>نمایشگاه بین‌المللی مشهد</div><div>غرفه‌های کانتینری کارخانهٔ نوآوری مشهد</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SCENE 5: invite + handles + slogan (12.55 – 15) ===== -->
+      <div id="s5" class="clip full" data-start="12.55" data-duration="2.45" data-track-index="5">
+        <div class="center-col rtl" style="top:880px;">
+          <div id="s5-inv" class="invite"><div>سر بزنید؛ از ایده‌تون بگید،</div><div>ما می‌سازیمش.</div></div>
+          <div id="s5-div" class="divider" style="margin:40px 0 34px;"></div>
+          <div id="s5-slogan" class="slogan">سیستم‌هایی که وقتی خوابی، کار می‌کنند.</div>
+        </div>
+        <div class="center-col" style="top:1440px;">
+          <div id="s5-handles" class="handles ltr"><span>@nyxon_tech</span> · nyxon.tech</div>
+        </div>
+      </div>
+
+      <!-- film grain (static, deterministic) -->
+      <svg id="grain" class="full" width="1080" height="1920">
+        <filter id="gf"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="100%" height="100%" filter="url(#gf)" />
+      </svg>
+
+      <audio id="bgm" src="assets/audio/bgm.mp3" data-start="0" data-duration="15" data-track-index="8" data-volume="0.9"></audio>
+    </div>
+
+    <script>
+      // ---------- deterministic star field ----------
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const rnd = mulberry32(1405);
+      const starsEl = document.getElementById("stars");
+      const stars = [];
+      for (let i = 0; i < 150; i++) {
+        const s = document.createElement("div");
+        s.className = "st";
+        const size = rnd() < 0.12 ? 3 + rnd() * 2 : 1 + rnd() * 1.8;
+        s.style.left = (rnd() * 1080).toFixed(1) + "px";
+        s.style.top = (rnd() * 1920).toFixed(1) + "px";
+        s.style.width = size.toFixed(2) + "px";
+        s.style.height = size.toFixed(2) + "px";
+        s.style.opacity = "0";
+        if (size > 3) s.style.boxShadow = "0 0 8px 2px rgba(168,178,255,0.7)";
+        starsEl.appendChild(s);
+        stars.push({ el: s, base: 0.35 + rnd() * 0.6, phase: rnd(), speed: 0.7 + rnd() * 1.1 });
+      }
+
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+      // ---------- S1: sky, constellation, X glow -> wordmark (0 – 2.2) ----------
+      stars.forEach((s, i) => {
+        tl.to(s.el, { opacity: s.base, duration: 0.5, ease: "sine.out" }, 0.05 + s.phase * 0.6);
+        // twinkle: finite yoyo repeats
+        tl.to(s.el, { opacity: s.base * 0.25, duration: 0.45 / s.speed, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0.7 + s.phase * 0.8);
+      });
+      const lines = document.querySelectorAll("#cons-lines line");
+      lines.forEach((ln, i) => {
+        const len = Math.hypot(ln.x2.baseVal.value - ln.x1.baseVal.value, ln.y2.baseVal.value - ln.y1.baseVal.value);
+        tl.fromTo(ln, { attr: { "stroke-dasharray": len, "stroke-dashoffset": len } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.42, ease: "power2.inOut" }, 0.15 + (i % 5) * 0.16 + (i >= 5 ? 0.08 : 0));
+      });
+      tl.fromTo("#cons-dots circle", { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.35, stagger: 0.07, ease: "back.out(3)" }, 0.12);
+
+      // logo: start as glowing X only, scaled up around the X centre
+      const others = ["#letter-n1", "#letter-y", "#letter-o", "#letter-n2"];
+      tl.set(others, { opacity: 0 }, 0);
+      tl.fromTo("#logo-svg", { scale: 2.5, transformOrigin: "52% 36%" }, { scale: 2.5, duration: 0.01 }, 0);
+      tl.fromTo("#letter-x .shard", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.6, stagger: 0.08, ease: "expo.out" }, 0.45);
+      tl.fromTo("#halo", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1.1, duration: 0.9, ease: "sine.out" }, 0.45);
+      // X -> full wordmark
+      tl.to("#logo-svg", { scale: 1, duration: 0.75, ease: "expo.inOut" }, 1.1);
+      tl.fromTo(["#letter-y", "#letter-n1"], { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.06, ease: "expo.out" }, 1.35);
+      tl.fromTo(["#letter-o", "#letter-n2"], { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.06, ease: "expo.out" }, 1.35);
+      tl.to("#halo", { opacity: 0.35, scale: 1.4, duration: 0.8, ease: "sine.inOut" }, 1.4);
+      tl.to(["#constellation"], { opacity: 0.35, duration: 0.6 }, 1.8);
+
+      // logo -> header (stays through scenes 2–4)
+      tl.to("#logo-wrap", { y: -640, scale: 0.4, duration: 0.8, ease: "expo.inOut" }, 2.05);
+      tl.to("#halo", { opacity: 0, duration: 0.6 }, 2.2);
+
+      // ---------- photo montage ----------
+      // [id, start, dur, from{scale,op}, to{scale,op}]
+      const shots = [
+        ["#p1 .ph", 1.6, 2.4, { scale: 1.2, objectPosition: "10% 50%" }, { scale: 1.08, objectPosition: "62% 50%" }],
+        ["#p2 .ph", 3.55, 2.0, { scale: 1.04, objectPosition: "6% 50%" }, { scale: 1.12, objectPosition: "12% 50%" }],
+        ["#p3 .ph", 5.1, 1.75, { scale: 1.22, objectPosition: "35% 50%" }, { scale: 1.08, objectPosition: "60% 50%" }],
+        ["#p4 .ph", 6.4, 1.75, { scale: 1.05, objectPosition: "70% 50%" }, { scale: 1.18, objectPosition: "55% 50%" }],
+        ["#p5 .ph", 7.7, 1.75, { scale: 1.15, objectPosition: "0% 50%" }, { scale: 1.04, objectPosition: "14% 50%" }],
+        ["#p6 .ph", 9.0, 2.05, { scale: 1.05, objectPosition: "40% 50%" }, { scale: 1.16, objectPosition: "60% 50%" }],
+        ["#p7 .ph", 10.6, 2.25, { scale: 1.18, objectPosition: "45% 50%" }, { scale: 1.05, objectPosition: "60% 50%" }],
+        ["#p8 .ph", 12.4, 2.6, { scale: 1.25, objectPosition: "50% 50%" }, { scale: 1.05, objectPosition: "50% 50%" }],
+      ];
+      shots.forEach(([sel, st, d, from, to]) => {
+        tl.fromTo(sel, { ...from }, { ...to, duration: d, ease: "none" }, st);
+        // quick opacity ramp-in, independent of the slow move
+        tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: sel === "#p1 .ph" ? 0.7 : 0.45, ease: "sine.inOut" }, st);
+      });
+      // light-leak sweeps on each cut
+      tl.fromTo("#leak", { opacity: 0, x: -500, scale: 1.4 }, { opacity: 0.85, x: 0, duration: 0.25, ease: "sine.out" }, 3.43);
+      tl.to("#leak", { opacity: 0, x: 500, duration: 0.4, ease: "sine.in" }, 3.68);
+      [5.1, 6.4, 7.7, 9.0, 10.6].forEach((t, i) => {
+        const dir = i % 2 ? 1 : -1;
+        tl.fromTo("#leak", { opacity: 0, x: -500 * dir, scale: 1.4 }, { opacity: 0.85, x: 0, duration: 0.25, ease: "sine.out", immediateRender: false }, t - 0.12);
+        tl.to("#leak", { opacity: 0, x: 500 * dir, duration: 0.4, ease: "sine.in" }, t + 0.13);
+      });
+      // sky fades under the photos; returns for the outro
+      tl.to(["#stars", "#constellation"], { opacity: 0.25, duration: 0.8 }, 2.0);
+      // outro: photos dissolve back to night sky
+      tl.to("#photo-veil", { opacity: 0.82, duration: 1.1, ease: "sine.inOut" }, 12.7);
+      tl.to(["#stars"], { opacity: 1, duration: 1.0 }, 12.9);
+      tl.to(["#constellation"], { opacity: 0.6, duration: 1.0 }, 12.9);
+      tl.to("#scrim", { opacity: 0.6, duration: 1.0 }, 12.7);
+
+      // ---------- S2: pill + headline ----------
+      tl.fromTo("#s2-shade", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 2.3);
+      tl.to("#s2-shade", { opacity: 0, duration: 0.4 }, 4.75);
+      tl.fromTo("#s2-pill", { y: -90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, 2.2);
+      tl.fromTo("#s2-l1", { y: 70, opacity: 0, filter: "blur(14px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75 }, 2.45);
+      tl.fromTo("#s2-l2", { y: 70, opacity: 0, filter: "blur(14px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75 }, 2.75);
+      tl.fromTo("#s2-l2", { backgroundPosition: "0% 50%" }, { backgroundPosition: "100% 50%", duration: 2.0, ease: "sine.inOut", immediateRender: false }, 2.75);
+      tl.to(["#s2-pill", "#s2-l1", "#s2-l2"], { y: -60, opacity: 0, filter: "blur(10px)", duration: 0.4, stagger: 0.05, ease: "power2.in" }, 4.7);
+
+      // ---------- S3: booth badge + subtitle ----------
+      tl.fromTo("#booth", { y: 140, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.4)" }, 5.2);
+      tl.fromTo("#cable", { attr: { "stroke-dasharray": 700, "stroke-dashoffset": 700 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.6, ease: "power2.out" }, 5.5);
+      tl.set("#bulbs .bg", { opacity: 0 }, 0);
+      const bulbs = gsap.utils.toArray("#bulbs .bulb");
+      bulbs.forEach((b, i) => {
+        const t = 5.85 + i * 0.09;
+        tl.to(b.querySelector(".b"), { attr: { fill: "#ffe7a8" }, duration: 0.12, ease: "none" }, t);
+        tl.fromTo(b.querySelector(".bg"), { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, t);
+      });
+      // sign flickers on
+      tl.fromTo("#sign-logo", { opacity: 0.15 }, { opacity: 1, duration: 0.08, ease: "none", yoyo: true, repeat: 3 }, 6.75);
+      tl.to("#sign-logo", { opacity: 1, duration: 0.05 }, 7.1);
+      tl.fromTo("#sign-plate", { attr: { "stroke-opacity": 0.2 } }, { attr: { "stroke-opacity": 1 }, duration: 0.4 }, 6.8);
+      tl.fromTo("#win", { opacity: 0.08 }, { opacity: 0.45, duration: 0.5, ease: "sine.out" }, 6.9);
+      // "we're here!" bounce
+      tl.fromTo("#here", { y: 40, opacity: 0, scale: 0.6 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 6.0);
+      tl.fromTo("#here-sub", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 6.25);
+      tl.fromTo("#s3-sub", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 5.55);
+      tl.to("#booth", { y: -10, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 6.4);
+      tl.to(["#booth", "#s3-sub"], { y: -70, opacity: 0, duration: 0.45, stagger: 0.06, ease: "power2.in" }, 8.6);
+
+      // ---------- S4: three glass cards rise ----------
+      ["#c1", "#c2", "#c3"].forEach((c, i) => {
+        tl.fromTo(c, { y: 220, opacity: 0, rotateX: -25, transformPerspective: 900 }, { y: 0, opacity: 1, rotateX: 0, duration: 0.8, ease: "expo.out" }, 9.2 + i * 0.32);
+        tl.fromTo(c + " .ic", { scale: 0.4 }, { scale: 1, duration: 0.6, ease: "back.out(2.5)" }, 9.35 + i * 0.32);
+      });
+      tl.to(["#c1", "#c2", "#c3"], { y: -60, opacity: 0, duration: 0.4, stagger: 0.06, ease: "power2.in" }, 12.1);
+
+      // ---------- S5: outro ----------
+      tl.to("#logo-wrap", { y: -330, scale: 0.78, duration: 0.9, ease: "expo.inOut" }, 12.45);
+      tl.to("#halo", { opacity: 0.55, scale: 1.0, y: -320, duration: 1.0, ease: "sine.out" }, 12.6);
+      tl.fromTo("#s5-inv", { y: 50, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.7 }, 12.65);
+      tl.fromTo("#s5-div", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.6 }, 12.9);
+      tl.fromTo("#s5-slogan", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 12.95);
+      tl.fromTo("#s5-handles", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "back.out(1.6)" }, 13.1);
+      // final soft fade
+      tl.to(["#s5-inv", "#s5-div", "#s5-handles", "#decor"], { opacity: 0, duration: 0.5, ease: "sine.in" }, 14.45);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+Copyright (c) 2026 Nyxon. All rights reserved.
+
+This repository and everything in it (the "Software") is proprietary and confidential. It is not open source.
+No right to use, copy, modify, merge, publish, distribute, sublicense or sell the Software is granted, except to
+the people the owner has explicitly given access to this repository, and only for work for or with Nyxon.
+
+Third-party components keep their own licenses and are not covered by this notice:
+- Vazirmatn font (assets/fonts/) — SIL Open Font License 1.1, see assets/fonts/OFL.txt
+- GSAP (assets/vendor/gsap.min.js) — GreenSock standard "no charge" license, https://gsap.com/standard-license
+- puppeteer-core and other npm/Python packages fetched at install time — their own licenses
+- HyperFrames and every tool linked from references/tools-and-tech.md — their own terms
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.

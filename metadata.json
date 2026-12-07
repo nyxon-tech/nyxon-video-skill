@@ -1,0 +1,16 @@
+{
+  "name": "nyxon-video",
+  "title": "NYXON Video Skill",
+  "description": "AI agent skill that makes and edits any video — reels, TikTok, Shorts, YouTube, talking heads, motion graphics — with HyperFrames, FFmpeg and local AI tools, in Persian and English.",
+  "repository": "https://github.com/nyxon-tech/nyxon-video-skill",
+  "license": "Proprietary",
+  "version": "1.0.0",
+  "categories": ["ai-skill", "video", "motion-graphics", "video-editing", "persian"],
+  "primary_entrypoint": "SKILL.md",
+  "contains_secrets": false,
+  "engine": { "hyperframes": "0.8.114 (pinned in projects)", "gsap": "3.14.2 (bundled)", "node": ">=22.19" },
+  "readme_languages": { "en": "README.md", "fa": "README.fa.md" },
+  "visual_assets": ["assets/readme/hero.svg", "assets/readme/pipeline.svg", "assets/readme/showcase.svg"],
+  "install_targets": ["claude-skills", "codex-skills", "generic-ai-agent-skills"],
+  "interface_metadata": "agents/openai.yaml"
+}

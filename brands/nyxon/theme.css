@@ -1,0 +1,16 @@
+/* NYXON brand kit — deep night navy, periwinkle star light, indigo accent, cream type. */
+:root {
+  --font: "Vazirmatn", sans-serif;
+  --bg: #090b14;          /* void */
+  --bg-mid: #0e1122;
+  --bg-hi: #151935;       /* centre of background glow */
+  --text: #f3f0e8;        /* cream */
+  --muted: #c9ccdc;
+  --light: #a8b2ff;       /* star */
+  --light-rgb: 168,178,255;
+  --accent: #5b57e6;      /* indigo */
+  --accent-rgb: 91,87,230;
+  --line: rgba(168,178,255,.26);
+  --glass: rgba(18,20,42,.82);
+  --grad: linear-gradient(90deg, #d6dbff 0%, #a8b2ff 40%, #8d88ff 75%, #5b57e6 100%);
+}

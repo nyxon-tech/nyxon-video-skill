@@ -1,0 +1,16 @@
+/* Neutral starter kit — use for any client or topic, then replace with their colours. */
+:root {
+  --font: "Vazirmatn", sans-serif;   /* Vazirmatn also covers Latin; swap for the client's font if needed */
+  --bg: #0b0d12;
+  --bg-mid: #121620;
+  --bg-hi: #1b2233;
+  --text: #f8fafc;
+  --muted: #cbd5e1;
+  --light: #93c5fd;
+  --light-rgb: 147,197,253;
+  --accent: #3b82f6;
+  --accent-rgb: 59,130,246;
+  --line: rgba(147,197,253,.24);
+  --glass: rgba(18,24,38,.82);
+  --grad: linear-gradient(90deg, #e0f2fe 0%, #93c5fd 45%, #3b82f6 100%);
+}

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Story template (1080×1920, 15 s)</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/brand/theme.css" />
+    <!--
+      House story template (any brand, any topic): colours/logo come from assets/brand/ (theme.css + logo.svg). Edit the TEXT blocks marked ✏️ below; keep the structure.
+      Timing lives in the <script> (scene clock T_*). Duration = data-duration on #root and the audio.
+      Rules: deterministic only (seeded rnd, no Math.random/Date), Persian text in Vazirmatn,
+      no backdrop-filter / large blur (slow, flickers in render), nowrap on headlines.
+    -->
+    <style>
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Medium.ttf") format("truetype"); font-weight: 500; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-ExtraBold.ttf") format("truetype"); font-weight: 800; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); }
+      #root { position:relative; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:var(--font); font-weight:500; direction:rtl; }
+      .full { position:absolute; inset:0; }
+      .scene { position:absolute; inset:0; }
+
+      #sky { background: radial-gradient(ellipse 120% 70% at 50% 42%, var(--bg-hi) 0%, var(--bg-mid) 48%, var(--bg) 82%); }
+      .st { position:absolute; border-radius:50%; background:var(--light); }
+      #halo { position:absolute; left:90px; top:520px; width:900px; height:900px; border-radius:50%;
+        background: radial-gradient(circle, rgba(var(--accent-rgb),.50) 0%, rgba(var(--accent-rgb),.16) 40%, rgba(var(--accent-rgb),0) 68%); opacity:0; }
+      .arc { position:absolute; border:1.5px solid rgba(var(--light-rgb),.16); border-radius:50%; }
+
+      #logo { position:absolute; left:160px; top:860px; width:760px; height:167px; }
+      #logo img { width:100%; height:100%; display:block; filter: drop-shadow(0 0 22px rgba(var(--accent-rgb),.8)); }
+      #tagline { position:absolute; left:80px; right:80px; top:1090px; text-align:center; font-size:44px; color:var(--muted); }
+
+      .col { position:absolute; left:80px; right:80px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+      .pill { display:inline-flex; align-items:center; gap:16px; padding:18px 38px; border-radius:999px; background:rgba(var(--accent-rgb),.18);
+        border:1.5px solid rgba(var(--light-rgb),.40); color:var(--light); font-weight:700; font-size:36px; }
+      .pill i { width:14px; height:14px; border-radius:50%; background:var(--light); box-shadow:0 0 14px var(--light); }
+      .h1 { white-space:nowrap; font-weight:800; font-size:118px; line-height:1.25; }
+      .grad { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+      .sub { font-size:50px; line-height:1.6; color:var(--muted); }
+      .sub b { color:var(--text); font-weight:800; }
+      .rule { width:260px; height:6px; border-radius:6px; background:linear-gradient(90deg,var(--accent),var(--light)); margin:34px 0 30px; transform-origin:50% 50%; }
+
+      .card { width:920px; display:flex; align-items:center; gap:34px; padding:34px 40px; border-radius:38px; margin-bottom:34px;
+        background:var(--glass); border:1.5px solid var(--line); box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07); text-align:right; }
+      .num { flex:0 0 112px; height:112px; border-radius:30px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:56px;
+        background:linear-gradient(145deg, rgba(var(--accent-rgb),.95), rgba(var(--accent-rgb),.45)); box-shadow:0 0 30px rgba(var(--accent-rgb),.55); }
+      .card b { display:block; font-weight:800; font-size:48px; line-height:1.35; }
+      .card span { display:block; font-size:36px; line-height:1.5; color:var(--muted); }
+
+      #cta-logo { width:520px; height:114px; }
+      #cta-logo img { width:100%; height:100%; display:block; }
+      .handle { direction:ltr; font-weight:800; font-size:64px; color:var(--text); }
+      .site { direction:ltr; font-weight:700; font-size:46px; color:var(--light); }
+
+      #bar { position:absolute; left:80px; right:80px; bottom:90px; height:6px; border-radius:6px; background:rgba(var(--light-rgb),.15); overflow:hidden; }
+      #bar i { position:absolute; inset:0; background:linear-gradient(90deg,var(--light),var(--accent)); transform-origin:100% 50%; transform:scaleX(0); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+      <div id="sky" class="full"></div>
+      <div id="stars" class="full"></div>
+      <div class="arc" style="left:-260px; top:-200px; width:760px; height:760px;"></div>
+      <div class="arc" style="right:-320px; bottom:-260px; width:900px; height:900px;"></div>
+      <div id="halo"></div>
+
+      <!-- S1 · logo 0–3.4 -->
+      <div id="s1" class="scene clip" data-start="0" data-duration="3.4" data-track-index="2">
+        <div id="logo"><img src="assets/brand/logo.svg" alt="logo" /></div>
+        <!-- ✏️ tagline -->
+        <div id="tagline">{{TAGLINE}}</div>
+      </div>
+
+      <!-- S2 · headline 3.3–8.4 -->
+      <div id="s2" class="scene clip" data-start="3.3" data-duration="5.1" data-track-index="2">
+        <div class="col" style="top:620px;">
+          <!-- ✏️ kicker / headline / sub -->
+          <div class="pill s2-a"><i></i>{{NAME}} · {{CITY}}</div>
+          <div class="h1 s2-a" style="margin-top:56px;">عنوان اصلی</div>
+          <div class="h1 grad s2-a">با یک خط تأکید</div>
+          <div class="rule" id="s2-rule"></div>
+          <div class="sub s2-b">یک جملهٔ کوتاه که <b>پیام اصلی</b> را می‌گوید؛<br />حداکثر دو خط.</div>
+        </div>
+      </div>
+
+      <!-- S3 · three points 8.3–12.4 -->
+      <div id="s3" class="scene clip" data-start="8.3" data-duration="4.1" data-track-index="2">
+        <div class="col" style="top:560px;">
+          <!-- ✏️ three cards -->
+          <div class="card"><div class="num">۱</div><div><b>نکتهٔ اول</b><span>توضیح کوتاه در یک خط</span></div></div>
+          <div class="card"><div class="num">۲</div><div><b>نکتهٔ دوم</b><span>توضیح کوتاه در یک خط</span></div></div>
+          <div class="card"><div class="num">۳</div><div><b>نکتهٔ سوم</b><span>توضیح کوتاه در یک خط</span></div></div>
+        </div>
+      </div>
+
+      <!-- S4 · CTA 12.3–15 -->
+      <div id="s4" class="scene clip" data-start="12.3" data-duration="2.7" data-track-index="2">
+        <div class="col" style="top:700px;">
+          <div id="cta-logo" class="s4-a"><img src="assets/brand/logo.svg" alt="logo" /></div>
+          <!-- ✏️ call to action -->
+          <div class="sub s4-a" style="margin-top:60px;">برای مشاوره پیام بدهید</div>
+          <div class="handle s4-a" style="margin-top:26px;">{{HANDLE}}</div>
+          <div class="site s4-a" style="margin-top:8px;">{{SITE}}</div>
+        </div>
+      </div>
+
+      <div id="bar"><i></i></div>
+      <!-- music: new-project.sh generates assets/audio/bgm.mp3 to match the scene clock (references/audio.md) -->
+      <audio id="bgm" src="assets/audio/bgm.mp3" data-start="0" data-duration="15" data-track-index="8" data-volume="0.85"></audio>
+    </div>
+
+    <script>
+      const D = 15;
+      const T_HEAD = 3.3, T_POINTS = 8.3, T_CTA = 12.3;
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const rnd = mulberry32(1405);
+
+      const starsEl = document.getElementById("stars"), stars = [];
+      for (let i = 0; i < 120; i++) {
+        const s = document.createElement("div"); s.className = "st";
+        const size = rnd() < 0.1 ? 3 + rnd() * 2 : 1 + rnd() * 1.6;
+        s.style.left = (rnd() * 1080).toFixed(1) + "px"; s.style.top = (rnd() * 1920).toFixed(1) + "px";
+        s.style.width = s.style.height = size.toFixed(2) + "px"; s.style.opacity = "0";
+        starsEl.appendChild(s); stars.push({ el: s, base: 0.25 + rnd() * 0.55, ph: rnd() });
+      }
+
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+      const IN = (sel, t, o = {}) => tl.fromTo(sel, { y: o.y ?? 50, opacity: 0 }, { y: 0, opacity: 1, duration: o.d ?? 0.8, stagger: o.st ?? 0, ease: o.ease ?? "power3.out" }, t);
+      const OUT = (sel, t, o = {}) => tl.to(sel, { y: o.y ?? -40, opacity: 0, duration: o.d ?? 0.45, stagger: o.st ?? 0, ease: "power2.in" }, t);
+
+      stars.forEach((s) => tl.to(s.el, { opacity: s.base, duration: 1, ease: "sine.out" }, 0.1 + s.ph));
+      tl.to("#halo", { opacity: 1, duration: 1.6, ease: "sine.out" }, 0.2);
+      tl.to("#halo", { scale: 1.12, duration: D - 2, ease: "sine.inOut" }, 1);
+
+      // S1 logo
+      tl.fromTo("#logo", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 1.3, ease: "expo.out" }, 0.3);
+      IN("#tagline", 1.2, { y: 30 });
+      OUT(["#logo", "#tagline"], T_HEAD - 0.5, { st: 0.06 });
+
+      // S2 headline
+      IN(".s2-a", T_HEAD + 0.15, { st: 0.14 });
+      tl.fromTo("#s2-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out" }, T_HEAD + 0.8);
+      IN(".s2-b", T_HEAD + 1.0, { y: 30 });
+      OUT(["#s2 .s2-a", "#s2-rule", "#s2 .s2-b"], T_POINTS - 0.5, { st: 0.04 });
+
+      // S3 cards
+      IN("#s3 .card", T_POINTS + 0.15, { y: 80, st: 0.28, d: 0.9 });
+      OUT("#s3 .card", T_CTA - 0.5, { st: 0.06 });
+
+      // S4 CTA
+      IN(".s4-a", T_CTA + 0.1, { y: 40, st: 0.12 });
+
+      tl.to("#bar i", { scaleX: 1, duration: D, ease: "none" }, 0);
+      tl.set({}, {}, D); // pin the timeline length to the composition duration
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
