@@ -157,3 +157,47 @@ Softer ending (fade).                      Give me a square version too.
 Bigger, yellow captions.                   Let us hear her voice in clip five.
 Warmer colours.                            Go back to the previous version.
 ```
+
+---
+
+## 7. NYXON house styles ("like the previous ones")
+
+Each is one of the edit models shipped for the NYXON page; recipes in `references/house-styles.md`.
+
+**Tech explainer diagram reel**
+```
+Make a 30 s reel about [reverse proxies] in exactly the load-balancer / CDN style: flowing news-style Persian
+narration, one consistent stats table, Instagram safe zone, NYXON outro, -14 LUFS.
+```
+
+**Remake a reference**
+```
+Watch [refs/queue/Dxxxx.mp4] and make one like it for NYXON: Persian, right-to-left, our logo and outro, same length.
+Also copy the final file next to the reference.
+```
+
+**Short algorithm loop**
+```
+A 15 s reel of [binary search]: real simulation, ~1.3 s per step, Python code card, Persian captions,
+CTA "which algorithm next? comment".
+```
+
+**Faceless explainer on my voice**
+```
+Here is my voice [voice/*.mp3]. Make "[Redis] explained simply" with our mascot, scenes synced to the words,
+word-by-word captions, no music, no "next episode".
+```
+
+**Talking-head series episode**
+```
+Edit the clips in [cafe/] like the previous «۱۰ روز ۱۰ شغل» episodes: fix the iPhone light, cut pauses and retakes,
+cards on his words, one full-screen demo, comment keyword [coffee]. Tell me the order and length before the graphics.
+```
+
+**Beat montage / logo overlay / language version**
+```
+Cut these 20 clips like the unzoom reel: same cut times and song section, each clip starting as its zoom-out speeds up.
+```
+```
+Put a small NYXON logo at the bottom of [we_do.mp4] and www.nyxon.tech under the final logo.
+```

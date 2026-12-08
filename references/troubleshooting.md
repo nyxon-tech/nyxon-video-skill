@@ -21,3 +21,24 @@
 | `doctor.sh` says Node too old | HyperFrames needs Node 22.19+: `brew upgrade node` / NodeSource 22 / `winget upgrade OpenJS.NodeJS.LTS`. |
 | Windows: `bash` not found | Run the scripts from Git Bash or WSL; the PowerShell installer installs Git (with Git Bash). |
 | Skill not triggering in Claude Code | Check `~/.claude/skills/nyxon-video/SKILL.md` exists (symlink), restart the session, or say "use the nyxon-video skill". |
+
+## Lessons from shipped reels (HyperFrames)
+
+| Symptom | Cause → fix |
+|---|---|
+| Elements visible at full opacity before their entrance | `fromTo(..., {immediateRender:false})` doesn't hide the start state before it plays → `gsap.set(els, {opacity: 0})` once for all of them. |
+| Green/garbage blocks while a shadow animates | `boxShadow` tweened between values with different part counts → write all four lengths (`0 0 30px 0px rgba…`) in every state, including the CSS. |
+| A glow draws a rectangle | `text-shadow` inside `overflow:hidden`, or `filter: drop-shadow` on an element with `clip-path` → put the filter on a wrapper/parent. |
+| Text change misbehaves on seek | GSAP can't tween `textContent`/`className` → pre-built elements cross-faded; numbers from a proxy tween `onUpdate`. |
+| Lint rejects a tween of `top`/`left` | animate `x`/`y` transforms. |
+| SVG part rotates around the wrong point | GSAP `transformOrigin` on SVG `<g>` is bbox-relative → `svgOrigin: "x y"` in viewBox units. |
+| Emoji renders as a coloured blob | it sits inside a `background-clip: text` gradient span → move it out. |
+| `multiple_root_compositions` | a second `index*.html`/template `.html` in the project root → move backups to `_backup_v1/`, name templates `*.tpl.html.txt`. |
+| `media_missing_id` | every `<video>`/`<audio>` needs an `id`. |
+| Render crawls (~1 fps) on a `<canvas>` composition | GPU readback → `--no-browser-gpu -w 4` (SwiftShader, 4 workers): 46.5 s rendered in 5 min. Big SVG/screenshot-heavy pieces can still take 30 min — render in the background. |
+| Windows: "Chrome --version ETIMEDOUT" / "Select a working Chrome" | `chrome.exe --version` only answers while Chrome runs → start one minimized first (`reel-kit/env.sh → chrome_up`, done by `hf.sh render`). |
+| Windows: headless-shell download 403 | set `HYPERFRAMES_BROWSER_PATH` to the installed Chrome (`reel-kit/env.sh` does). |
+| Windows: `python3` opens the Microsoft Store | the Store stub; scripts fall back to `python`. |
+| `hyperframes init` hangs | scaffold with `scripts/new-project.sh` or copy a sibling project's files. |
+| Bash refuses `rm` with globs after `cd` | copy selectively into a new folder instead of deleting. |
+| Low memory (≈ 7.5 GB free) slows renders | close heavy desktop apps; fewer workers for DOM pieces. |

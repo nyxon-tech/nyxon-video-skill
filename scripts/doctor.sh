@@ -21,7 +21,7 @@ if command -v ffmpeg >/dev/null; then
   ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libmp3lame && g "ffmpeg has libmp3lame" || w "ffmpeg without libmp3lame — master_audio.sh needs it"
 else b "ffmpeg — not found"; fi
 command -v ffprobe >/dev/null && g "ffprobe" || b "ffprobe — comes with ffmpeg"
-command -v python3 >/dev/null && g "$(ver python3 --version)" || b "python3 — not found"
+{ python3 -c "" 2>/dev/null && g "$(ver python3 --version)"; } || { python -c "" 2>/dev/null && g "$(ver python --version) (as python)"; } || b "python3 — not found"
 command -v uv >/dev/null && g "$(ver uv --version)" || b "uv — not found (runs synth_bgm.py with numpy/scipy)"
 command -v git >/dev/null && g "$(ver git --version)" || b "git — not found"
 

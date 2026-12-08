@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Regular.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Bold.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Black.woff2") format("woff2"); font-weight: 900; }
+      @font-face { font-family: "Outfit"; src: url("assets/fonts/Outfit-Variable.woff2") format("woff2"); font-weight: 100 900; }
+
+      /* near-black tinted toward Nyxon purple; accent #A6A6FF; green = healthy, red = trouble, orange = Cloudflare */
+      :root { --bg: #07070d; --fg: #eeeef8; --mut: #8e8eb4; --acc: #a6a6ff; --ok: #3ddc97; --warn: #ffb547; --bad: #ff4d6d; --cf: #f6821f; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: "Outfit", sans-serif; }
+      .fa { font-family: "Vazirmatn", sans-serif; direction: rtl; }
+
+      #bg { position: absolute; left: 0; top: -88px; width: 1080px; height: 2096px;
+        background-image: radial-gradient(rgba(180, 180, 255, 0.10) 2px, transparent 2.6px);
+        background-size: 44px 44px; background-position: 18px 18px; }
+      #bloom { position: absolute; left: -200px; top: 460px; width: 1480px; height: 1200px; opacity: 0.55;
+        background: radial-gradient(closest-side, rgba(110, 100, 255, 0.24), transparent 100%); }
+      #redwash { position: absolute; left: -200px; top: 380px; width: 1480px; height: 1300px; opacity: 0;
+        background: radial-gradient(closest-side, rgba(255, 60, 90, 0.26), transparent 100%); }
+
+      /* header */
+      #logo { position: absolute; left: 0; right: 0; top: 116px; display: flex; justify-content: center; }
+      #logo img { height: 38px; width: auto; display: block; opacity: 0.9; }
+      .title { position: absolute; left: 30px; right: 30px; top: 176px; text-align: center; font-weight: 900; font-size: 68px; line-height: 100px; white-space: nowrap; opacity: 0; }
+      .title .pill { display: inline-block; background: var(--acc); color: #0b0b1c; border-radius: 18px; padding: 0 20px; line-height: 92px; margin-left: 8px; }
+      #title2 .pill { background: var(--cf); color: #1d0c00; }
+      #steps { position: absolute; left: 50px; right: 50px; top: 294px; height: 140px; }
+      .step { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-weight: 700; font-size: 45px; line-height: 66px; color: #e2e2f2; text-wrap: balance; }
+      .step .w { display: inline-block; opacity: 0; }
+      .w.hot { color: var(--bad); }
+      .w.acc { color: var(--acc); }
+      .w.ok { color: var(--ok); }
+      .w.cf { color: var(--cf); }
+
+      /* the diagram */
+      #stage { position: absolute; inset: 0; }
+      #wires { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+      #wires path { fill: none; stroke: rgba(166, 166, 255, 0.30); stroke-width: 3; stroke-linecap: round; }
+      #wires path.botw { stroke: rgba(255, 77, 109, 0.40); stroke-dasharray: 6 10; }
+      .lbl { position: absolute; font-size: 21px; letter-spacing: 0.22em; color: var(--mut); font-weight: 500; white-space: nowrap; }
+
+      .cl { position: absolute; top: 470px; width: 180px; height: 150px; display: flex; align-items: flex-end; justify-content: center; opacity: 0; }
+      .cl svg, .bot svg { display: block; }
+      .bot { position: absolute; top: 520px; width: 110px; height: 96px; display: flex; align-items: flex-end; justify-content: center; opacity: 0; }
+      .bot svg { filter: drop-shadow(0 0 14px rgba(255, 77, 109, 0.75)); }
+
+      #pk, #fx { position: absolute; inset: 0; }
+      .p { position: absolute; left: -44px; top: -8px; width: 52px; height: 16px; border-radius: 8px; opacity: 0;
+        background: linear-gradient(90deg, rgba(140, 140, 255, 0) 0%, rgba(150, 150, 255, 0.55) 55%, #d9d9ff 84%, #ffffff 100%);
+        box-shadow: 10px 0 16px 2px rgba(150, 150, 255, 0.55); }
+      .p.bot { left: -56px; top: -11px; width: 64px; height: 22px; border-radius: 11px; background: linear-gradient(90deg, rgba(255, 60, 90, 0) 0%, rgba(255, 77, 109, 0.6) 55%, #ff9aae 84%, #ffffff 100%);
+        box-shadow: 10px 0 16px 2px rgba(255, 77, 109, 0.6); }
+      .ring { position: absolute; left: -60px; top: -18px; width: 120px; height: 36px; border-radius: 50%; border: 3px solid rgba(190, 190, 255, 0.9); opacity: 0; }
+      .boom { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; opacity: 0;
+        background: radial-gradient(circle, #ffffff 0%, #fff1c9 16%, rgba(255, 176, 87, 0.95) 34%, rgba(246, 100, 31, 0.55) 55%, rgba(255, 60, 60, 0) 72%); }
+      .shock { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; opacity: 0;
+        border: 5px solid #ffc27a; box-shadow: 0 0 22px rgba(246, 130, 31, 0.9), inset 0 0 14px rgba(246, 130, 31, 0.7); }
+      .shard { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 4px; opacity: 0;
+        background: #ff5a5f; box-shadow: 0 0 12px rgba(255, 90, 70, 0.95); }
+      .shard.o { background: #ffb057; box-shadow: 0 0 12px rgba(255, 170, 70, 0.95); }
+      .btag { position: absolute; left: -95px; top: -24px; width: 190px; height: 48px; border-radius: 24px; opacity: 0;
+        display: flex; align-items: center; justify-content: center; gap: 8px; background: #ff3b5c; color: #fff;
+        font-size: 23px; font-weight: 800; letter-spacing: 0.1em; box-shadow: 0 0 26px rgba(255, 59, 92, 0.8); white-space: nowrap; }
+      .burst { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; opacity: 0;
+        background: radial-gradient(circle, rgba(255, 220, 160, 0.95) 0%, rgba(246, 130, 31, 0.7) 35%, rgba(255, 77, 109, 0) 70%); }
+
+      /* Cloudflare wall */
+      #cf { position: absolute; left: 280px; top: 714px; width: 520px; height: 64px; opacity: 0; }
+      #cf .heat { position: absolute; left: -60px; right: -60px; top: -90px; height: 130px; opacity: 0;
+        background: radial-gradient(ellipse at 50% 100%, rgba(255, 150, 50, 0.55) 0%, rgba(255, 90, 40, 0.25) 40%, rgba(255, 60, 60, 0) 70%); }
+      #cf .wflash { position: absolute; inset: 0; border-radius: 16px; background: #fff6e6; opacity: 0; box-shadow: 0 0 80px 30px rgba(255, 220, 160, 0.9); }
+      #cf .wall { position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(180deg, #ffb057 0%, #f6821f 55%, #d9620a 100%);
+        box-shadow: 0 0 0 2px rgba(255, 220, 170, 0.55) inset, 0 0 60px 10px rgba(246, 130, 31, 0.45); display: flex; align-items: center; justify-content: center; gap: 14px; }
+      #cf .wall span { font-size: 32px; font-weight: 800; color: #2a1200; letter-spacing: 0.01em; }
+      #cf .tag { position: absolute; left: 540px; top: 14px; font-size: 19px; font-weight: 700; letter-spacing: 0.14em; color: var(--cf); white-space: nowrap; }
+
+      /* load balancer */
+      #lb { position: absolute; left: 380px; top: 860px; width: 320px; height: 120px; opacity: 0; }
+      #lb .card { position: absolute; inset: 0; border-radius: 22px; background: linear-gradient(180deg, #f1f1ff 0%, #c8c8f2 100%);
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6) inset, 0 18px 50px rgba(120, 110, 255, 0.45); display: flex; align-items: center; padding: 0 26px; gap: 22px; }
+      #lb .grill { flex: 1; height: 58px; border-radius: 10px; background: #14142a; display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; padding: 10px 12px; }
+      #lb .grill i { display: block; border-radius: 3px; background: rgba(166, 166, 255, 0.28); }
+      #lbname { position: absolute; left: 0; right: 0; text-align: center; top: 132px; font-size: 27px; font-weight: 700; color: var(--fg); white-space: nowrap; }
+      #rr { position: absolute; left: 340px; top: 42px; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #07210f; background: var(--ok); border-radius: 10px; padding: 4px 12px; white-space: nowrap; opacity: 0; }
+      #lbwave { position: absolute; left: 540px; top: 920px; width: 0; height: 0; }
+      #lbwave i { position: absolute; left: -200px; top: -70px; width: 400px; height: 140px; border-radius: 50%; border: 4px solid rgba(190, 190, 255, 0.9); opacity: 0; }
+
+      /* servers */
+      .srv { position: absolute; top: 1170px; width: 220px; height: 260px; }
+      .srv .box { position: absolute; left: 15px; top: 0; width: 190px; height: 132px; border-radius: 20px;
+        background: linear-gradient(180deg, #23233c 0%, #121222 100%); border: 3px solid rgba(166, 166, 255, 0.55);
+        box-shadow: 0 0 0 rgba(0, 0, 0, 0); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+      .srv .slot { height: 24px; border-radius: 7px; background: #0b0b16; display: flex; align-items: center; padding: 0 10px; gap: 8px; }
+      .srv .led { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+      .srv .vent { flex: 1; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(166, 166, 255, 0.35) 0 6px, transparent 6px 11px); }
+      .srv .flash { position: absolute; left: 15px; top: 0; width: 190px; height: 132px; border-radius: 20px; background: rgba(190, 190, 255, 0.5); opacity: 0; }
+      .srv .name { position: absolute; left: 0; right: 0; top: 146px; text-align: center; font-size: 27px; font-weight: 700; white-space: nowrap; }
+      .srv .bar { position: absolute; left: 35px; top: 192px; width: 150px; height: 10px; border-radius: 5px; background: rgba(166, 166, 255, 0.14); overflow: hidden; }
+      .srv .fill { width: 0%; height: 100%; border-radius: 5px; background: var(--ok); }
+      .srv .req { position: absolute; left: 0; right: 0; top: 212px; text-align: center; font-size: 22px; color: var(--mut); white-space: nowrap; }
+      .srv .down { position: absolute; left: 0; right: 0; top: 212px; text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 0.2em; color: var(--bad); opacity: 0; }
+      .srv .e503 { position: absolute; left: 150px; top: -26px; font-size: 20px; font-weight: 800; color: #fff; background: var(--bad); border-radius: 8px; padding: 2px 10px; opacity: 0; white-space: nowrap; }
+      .srv .x { position: absolute; left: 80px; top: 36px; width: 60px; height: 60px; opacity: 0; }
+      #s1 .q { position: absolute; left: 218px; top: 0; width: 22px; height: 132px; }
+      .qd { position: absolute; left: 2px; width: 18px; height: 18px; border-radius: 50%; opacity: 0;
+        background: radial-gradient(circle at 40% 40%, #ffffff 0%, #ffd38a 40%, #ff9a3c 80%); box-shadow: 0 0 10px rgba(255, 170, 70, 0.8); }
+
+      /* live stats */
+      #stats { position: absolute; left: 50px; top: 1476px; width: 980px; height: 164px; border-radius: 30px;
+        background: rgba(22, 22, 40, 0.78); border: 2px solid rgba(166, 166, 255, 0.16); display: flex; }
+      .stat { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .stat + .stat { border-right: 2px solid rgba(166, 166, 255, 0.12); }
+      .stat .k { font-size: 27px; font-weight: 700; color: var(--mut); line-height: 42px; white-space: nowrap; }
+      .stat .v { font-size: 64px; font-weight: 700; line-height: 82px; height: 82px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .stat .v small { font-size: 30px; font-weight: 500; color: var(--mut); margin-left: 6px; }
+      #rt { color: var(--ok); }
+      #bb { color: #6c6c8e; }
+      #hv { position: relative; width: 180px; }
+      #hv span { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; }
+
+      /* outro */
+      #outro { position: absolute; inset: 0; }
+      #ologo { position: absolute; left: 0; right: 0; top: 800px; display: flex; justify-content: center; opacity: 0; }
+      #ologo img { height: 118px; width: auto; display: block; }
+      #otag { position: absolute; left: 40px; right: 40px; top: 990px; text-align: center; font-weight: 700; font-size: 48px; line-height: 72px; color: #d8d8f0; white-space: nowrap; opacity: 0; }
+      #ourl { position: absolute; left: 0; right: 0; top: 1096px; display: flex; justify-content: center; opacity: 0; }
+      #ourl span { font-size: 34px; font-weight: 600; letter-spacing: 0.06em; color: #0b0b1c; background: var(--acc); border-radius: 40px; padding: 10px 34px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40" data-width="1080" data-height="1920">
+      <div id="bg"></div>
+      <div id="bloom"></div>
+      <div id="redwash"></div>
+
+      <div id="stage">
+        <svg id="wires" viewBox="0 0 1080 1920"></svg>
+        <div class="lbl" id="lblc" style="left: 64px; top: 440px; opacity: 0">CLIENTS</div>
+        <div class="lbl" id="lblb" style="left: 890px; top: 440px; opacity: 0; color: #ff4d6d">BOTNET</div>
+
+        <div class="cl" id="c-phone" style="left: 210px">
+          <svg width="80" height="132" viewBox="0 0 80 132">
+            <rect x="3" y="3" width="74" height="126" rx="14" fill="#15152a" stroke="#dcdcf2" stroke-width="5" />
+            <rect x="12" y="18" width="56" height="88" rx="4" fill="#0c0c1a" />
+            <rect x="18" y="28" width="34" height="5" rx="2" fill="#a6a6ff" />
+            <rect x="18" y="40" width="44" height="5" rx="2" fill="#5a5a8a" />
+            <rect x="18" y="52" width="26" height="5" rx="2" fill="#5a5a8a" />
+            <rect x="30" y="114" width="20" height="5" rx="2.5" fill="#dcdcf2" />
+          </svg>
+        </div>
+        <div class="cl" id="c-laptop" style="left: 450px">
+          <svg width="176" height="120" viewBox="0 0 176 120">
+            <rect x="20" y="4" width="136" height="92" rx="10" fill="#15152a" stroke="#dcdcf2" stroke-width="5" />
+            <rect x="30" y="14" width="116" height="72" rx="4" fill="#0c0c1a" />
+            <rect x="40" y="24" width="50" height="6" rx="3" fill="#a6a6ff" />
+            <rect x="40" y="38" width="80" height="6" rx="3" fill="#5a5a8a" />
+            <rect x="40" y="52" width="64" height="6" rx="3" fill="#5a5a8a" />
+            <rect x="40" y="66" width="38" height="6" rx="3" fill="#5a5a8a" />
+            <path d="M4 102 H172 L162 116 H14 Z" fill="#dcdcf2" />
+          </svg>
+        </div>
+        <div class="cl" id="c-desk" style="left: 690px">
+          <svg width="170" height="140" viewBox="0 0 170 140">
+            <rect x="4" y="4" width="162" height="104" rx="10" fill="#15152a" stroke="#dcdcf2" stroke-width="5" />
+            <rect x="14" y="14" width="142" height="84" rx="4" fill="#0c0c1a" />
+            <rect x="24" y="26" width="60" height="6" rx="3" fill="#a6a6ff" />
+            <rect x="24" y="40" width="96" height="6" rx="3" fill="#5a5a8a" />
+            <rect x="24" y="54" width="70" height="6" rx="3" fill="#5a5a8a" />
+            <rect x="24" y="68" width="84" height="6" rx="3" fill="#5a5a8a" />
+            <rect x="74" y="108" width="22" height="20" fill="#dcdcf2" />
+            <rect x="48" y="128" width="74" height="8" rx="4" fill="#dcdcf2" />
+          </svg>
+        </div>
+        <div class="bot" id="botL" style="left: 40px">
+          <svg width="84" height="84" viewBox="0 0 84 84">
+            <path d="M42 4 V16" stroke="#ff4d6d" stroke-width="5" stroke-linecap="round" /><circle cx="42" cy="6" r="5" fill="#ff4d6d" />
+            <rect x="8" y="18" width="68" height="56" rx="16" fill="#2a0d16" stroke="#ff4d6d" stroke-width="5" />
+            <rect x="20" y="36" width="14" height="12" rx="3" fill="#ff4d6d" /><rect x="50" y="36" width="14" height="12" rx="3" fill="#ff4d6d" />
+            <rect x="28" y="58" width="28" height="5" rx="2.5" fill="#ff4d6d" />
+          </svg>
+        </div>
+        <div class="bot" id="botR" style="left: 930px">
+          <svg width="84" height="84" viewBox="0 0 84 84">
+            <path d="M42 4 V16" stroke="#ff4d6d" stroke-width="5" stroke-linecap="round" /><circle cx="42" cy="6" r="5" fill="#ff4d6d" />
+            <rect x="8" y="18" width="68" height="56" rx="16" fill="#2a0d16" stroke="#ff4d6d" stroke-width="5" />
+            <rect x="20" y="36" width="14" height="12" rx="3" fill="#ff4d6d" /><rect x="50" y="36" width="14" height="12" rx="3" fill="#ff4d6d" />
+            <rect x="28" y="58" width="28" height="5" rx="2.5" fill="#ff4d6d" />
+          </svg>
+        </div>
+
+        <div id="pk"></div>
+
+        <div id="cf">
+          <div class="heat"></div>
+          <div class="wall">
+            <svg width="40" height="44" viewBox="0 0 40 44"><path d="M20 3 L36 9 V21 C36 31 29 38 20 41 C11 38 4 31 4 21 V9 Z" fill="#2a1200" /><path d="M13 22 L18 27 L28 16" stroke="#ffb057" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
+            <span>Cloudflare</span>
+          </div>
+          <div class="wflash"></div>
+          <div class="tag">WAF · DDoS</div>
+        </div>
+
+        <div id="lb">
+          <div class="card">
+            <svg width="74" height="74" viewBox="0 0 74 74">
+              <circle cx="37" cy="37" r="35" fill="#14142a" />
+              <path d="M12 37 H30 M30 37 L56 18 M30 37 H56 M30 37 L56 56" stroke="#a6a6ff" stroke-width="6" stroke-linecap="round" fill="none" />
+              <path d="M49 13 L58 17 L53 26 M49 32 L58 37 L49 42 M53 48 L58 57 L49 61" stroke="#a6a6ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </svg>
+            <div class="grill"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div id="lbname">Load Balancer</div>
+          <div id="rr">ROUND ROBIN</div>
+        </div>
+        <div id="lbwave"><i></i><i></i></div>
+
+        <div class="srv" id="s1" style="left: 430px">
+          <div class="q" data-layout-allow-overflow></div>
+          <div class="box"><div class="slot"><span class="led"></span><span class="vent"></span></div><div class="slot"><span class="led"></span><span class="vent"></span></div><div class="slot"><span class="led"></span><span class="vent"></span></div></div>
+          <div class="flash"></div>
+          <div class="e503" data-layout-allow-overflow>503</div>
+          <div class="name">Server 1</div>
+          <div class="bar"><div class="fill"></div></div>
+          <div class="req">0 req</div>
+        </div>
+        <div class="srv" id="s2" style="left: 430px; opacity: 0">
+          <div class="box"><div class="slot"><span class="led"></span><span class="vent"></span></div><div class="slot"><span class="led"></span><span class="vent"></span></div><div class="slot"><span class="led"></span><span class="vent"></span></div></div>
+          <div class="flash"></div>
+          <svg class="x" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#ff4d6d" /><path d="M19 19 L41 41 M41 19 L19 41" stroke="#fff" stroke-width="7" stroke-linecap="round" /></svg>
+          <div class="name">Server 2</div>
+          <div class="bar"><div class="fill"></div></div>
+          <div class="req">0 req</div>
+          <div class="down">DOWN</div>
+        </div>
+        <div class="srv" id="s3" style="left: 700px; opacity: 0">
+          <div class="box"><div class="slot"><span class="led"></span><span class="vent"></span></div><div class="slot"><span class="led"></span><span class="vent"></span></div><div class="slot"><span class="led"></span><span class="vent"></span></div></div>
+          <div class="flash"></div>
+          <div class="e503" data-layout-allow-overflow>503</div>
+          <div class="name">Server 3</div>
+          <div class="bar"><div class="fill"></div></div>
+          <div class="req">0 req</div>
+        </div>
+
+        <div id="fx"></div>
+
+        <div id="stats" class="fa">
+          <div class="stat"><div class="k">زمان پاسخ</div><div class="v" dir="ltr"><span id="rt">70</span><small>ms</small></div></div>
+          <div class="stat"><div class="k">سرورهای سالم</div><div class="v" id="hv" dir="ltr"><span id="h11" style="color: var(--ok)">1/1</span><span id="h33" style="color: var(--ok)">3/3</span><span id="h23" style="color: var(--bad)">2/3</span></div></div>
+          <div class="stat"><div class="k">ربات‌های مسدود</div><div class="v" dir="ltr"><span id="bb">0</span></div></div>
+        </div>
+      </div>
+
+      <div id="logo"><img src="assets/nyxon-logo-white.png" alt="nyxon" /></div>
+      <div class="title fa" id="title1"><span class="pill">لود بالانسر</span> چطور کار می‌کنه؟</div>
+      <div class="title fa" id="title2"><span class="pill">حمله‌ی DDoS</span> چطور مهار می‌شه؟</div>
+      <div id="steps" class="fa">
+        <div class="step" id="st1">یک ^سرور، همه‌ی درخواست‌ها رو جواب می‌ده.</div>
+        <div class="step" id="st2">اما وقتی کاربرها زیاد بشن، سرور زیر فشار !کم !میاره.</div>
+        <div class="step" id="st3">برای رفع مشکل، ^سرورهای ^بیشتری اضافه می‌کنیم…</div>
+        <div class="step" id="st4">…اما یکی باید ترافیک رو بینشون تقسیم کنه: ^لود ^بالانسر.</div>
+        <div class="step" id="st5">^لود ^بالانسر درخواست‌ها رو +به‌نوبت بین سرورها پخش می‌کنه.</div>
+        <div class="step" id="st6">حالا اگه یکی از سرورها !از !کار !بیفته…</div>
+        <div class="step" id="st7">…لود بالانسر ترافیک رو خودکار به +سرورهای +سالم می‌فرسته.</div>
+        <div class="step" id="st8">اما گاهی ترافیک واقعی نیست؛ !هزاران !ربات با هم به سایت حمله می‌کنن.</div>
+        <div class="step" id="st9">اینجاست که ~Cloudflare درخواست‌های فیک رو قبل از رسیدن به سرور +متوقف +می‌کنه.</div>
+        <div class="step" id="st10">نتیجه؟ سایتی که زیر هر فشاری +سریع و +پایدار می‌مونه.</div>
+      </div>
+
+      <div id="outro" class="fa">
+        <div id="ologo"><img src="assets/nyxon-logo-white.png" alt="nyxon" /></div>
+        <div id="otag">زیرساختی که زیر فشار کم نمیاره</div>
+        <div id="ourl" dir="ltr"><span>www.nyxon.tech</span></div>
+      </div>
+
+      <!-- audio -->
+      <audio id="music" src="assets/music/bed.mp3" data-start="0" data-duration="40" data-volume="0.55"></audio>
+      <audio id="sfx-open" src="assets/sfx/pop.mp3" data-start="0.35" data-duration="0.6" data-volume="0.25"></audio>
+      <audio id="sfx-p2" src="assets/sfx/whoosh-short.mp3" data-start="3.9" data-duration="0.6" data-volume="0.22"></audio>
+      <audio id="sfx-c1" src="assets/sfx/pop.mp3" data-start="4.1" data-duration="0.6" data-volume="0.22"></audio>
+      <audio id="sfx-c2" src="assets/sfx/pop.mp3" data-start="4.3" data-duration="0.6" data-volume="0.22"></audio>
+      <audio id="sfx-over" src="assets/sfx/glitch-3.mp3" data-start="6.6" data-duration="0.9" data-volume="0.18"></audio>
+      <audio id="sfx-p3" src="assets/sfx/whoosh-short.mp3" data-start="7.95" data-duration="0.6" data-volume="0.22"></audio>
+      <audio id="sfx-s2" src="assets/sfx/pop.mp3" data-start="8.6" data-duration="0.6" data-volume="0.25"></audio>
+      <audio id="sfx-s3" src="assets/sfx/pop.mp3" data-start="8.85" data-duration="0.6" data-volume="0.25"></audio>
+      <audio id="sfx-lbw" src="assets/sfx/whoosh-short.mp3" data-start="10.15" data-duration="0.6" data-volume="0.22"></audio>
+      <audio id="sfx-lb" src="assets/sfx/impact-bass-1.mp3" data-start="10.55" data-duration="1.4" data-volume="0.42"></audio>
+      <audio id="sfx-rr" src="assets/sfx/click.mp3" data-start="11.2" data-duration="0.37" data-volume="0.45"></audio>
+      <audio id="sfx-ok" src="assets/sfx/sparkle.mp3" data-start="13.0" data-duration="1.2" data-volume="0.18"></audio>
+      <audio id="sfx-down" src="assets/sfx/glitch-1.mp3" data-start="16.4" data-duration="0.9" data-volume="0.35"></audio>
+      <audio id="sfx-down2" src="assets/sfx/impact-bass-2.mp3" data-start="16.4" data-duration="1.2" data-volume="0.22"></audio>
+      <audio id="sfx-p7" src="assets/sfx/whoosh-short.mp3" data-start="17.95" data-duration="0.6" data-volume="0.2"></audio>
+      <audio id="sfx-bots" src="assets/sfx/glitch-3.mp3" data-start="22.2" data-duration="0.9" data-volume="0.3"></audio>
+      <audio id="sfx-flood" src="assets/sfx/glitch-1.mp3" data-start="24.2" data-duration="0.9" data-volume="0.25"></audio>
+      <audio id="sfx-cfw" src="assets/sfx/whoosh-cinematic.mp3" data-start="25.4" data-duration="1.6" data-volume="0.3"></audio>
+      <audio id="sfx-cf" src="assets/sfx/impact-bass-2.mp3" data-start="26.25" data-duration="1.2" data-volume="0.45"></audio>
+      <audio id="sfx-hit1" src="assets/sfx/impact-bass-2.mp3" data-start="27.05" data-duration="1.0" data-volume="0.32"></audio>
+      <audio id="sfx-hit1g" src="assets/sfx/glitch-1.mp3" data-start="27.05" data-duration="0.6" data-volume="0.22"></audio>
+      <audio id="sfx-hit2" src="assets/sfx/impact-bass-2.mp3" data-start="27.5" data-duration="1.0" data-volume="0.32"></audio>
+      <audio id="sfx-hit2g" src="assets/sfx/glitch-1.mp3" data-start="27.5" data-duration="0.6" data-volume="0.22"></audio>
+      <audio id="sfx-hit3" src="assets/sfx/impact-bass-2.mp3" data-start="27.9" data-duration="1.0" data-volume="0.35"></audio>
+      <audio id="sfx-hit3g" src="assets/sfx/glitch-1.mp3" data-start="27.9" data-duration="0.6" data-volume="0.24"></audio>
+      <audio id="sfx-crk1" src="assets/sfx/glitch-3.mp3" data-start="28.8" data-duration="0.9" data-volume="0.2"></audio>
+      <audio id="sfx-crk2" src="assets/sfx/glitch-3.mp3" data-start="30.0" data-duration="0.9" data-volume="0.18"></audio>
+      <audio id="sfx-ok2" src="assets/sfx/sparkle.mp3" data-start="28.4" data-duration="1.2" data-volume="0.2"></audio>
+      <audio id="sfx-out" src="assets/sfx/whoosh-cinematic.mp3" data-start="33.8" data-duration="1.6" data-volume="0.3"></audio>
+      <audio id="sfx-logo" src="assets/sfx/impact-bass-1.mp3" data-start="34.4" data-duration="1.4" data-volume="0.38"></audio>
+      <audio id="sfx-url" src="assets/sfx/click-soft.mp3" data-start="35.4" data-duration="0.37" data-volume="0.35"></audio>
+    </div>
+
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const $ = (s) => document.querySelector(s);
+        const NS = "http://www.w3.org/2000/svg";
+        const SPEED = 640; // px per second for packets
+
+        // ---------- geometry
+        const M = { x: 540, y: 700 }; // merge point under the clients
+        const CLY = 626;
+        const WALLY = 714; // Cloudflare wall top edge
+        const CX = { phone: 300, laptop: 540, desk: 780 };
+        const BX = { botL: 82, botR: 972 };
+        const SX = { 1: 270, 2: 540, 3: 810 };
+        const STOP = 1170;
+        const LBT = 860, LBB = 980;
+        const sxAt = (k, t) => (k === 1 && t < 8.6 ? 540 : SX[k]);
+
+        function cub(p0, p1, p2, p3, n = 36) {
+          const out = [];
+          for (let i = 0; i <= n; i++) {
+            const t = i / n, u = 1 - t;
+            out.push({
+              x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+              y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+            });
+          }
+          return out;
+        }
+        const P = (x, y) => ({ x, y });
+        const clientSeg = (cx) => (cx === 540 ? [P(540, CLY), P(540, M.y)] : cub(P(cx, CLY), P(cx, CLY + 52), P(540, M.y - 50), P(540, M.y)));
+        const botSeg = (bx) => cub(P(bx, 618), P(bx, 690), P(540, 640), P(540, WALLY));
+        const directSeg = (sx) => (sx === 540 ? [P(540, M.y), P(540, STOP)] : cub(P(540, M.y), P(540, M.y + 200), P(sx, STOP - 240), P(sx, STOP)));
+        const lbSeg = (sx) => (sx === 540 ? [P(540, LBB), P(540, STOP)] : cub(P(540, LBB), P(540, LBB + 86), P(sx, STOP - 96), P(sx, STOP)));
+        const botBlockSeg = (bx, hx) => cub(P(bx, 618), P(bx, 690), P(hx, 628), P(hx, WALLY));
+        let seed = 20261010;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const join = (...segs) => segs.reduce((a, s) => a.concat(a.length ? s.slice(1) : s), []);
+
+        function resample(pts, step) {
+          const cum = [0];
+          for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+          const len = cum[cum.length - 1];
+          const n = Math.max(2, Math.ceil(len / step));
+          const xs = [], ys = [], rs = [];
+          let j = 1;
+          for (let k = 0; k <= n; k++) {
+            const d = (len * k) / n;
+            while (j < cum.length - 1 && cum[j] < d) j++;
+            const f = (d - cum[j - 1]) / (cum[j] - cum[j - 1] || 1);
+            xs.push(+(pts[j - 1].x + (pts[j].x - pts[j - 1].x) * f).toFixed(2));
+            ys.push(+(pts[j - 1].y + (pts[j].y - pts[j - 1].y) * f).toFixed(2));
+          }
+          for (let k = 0; k <= n; k++) {
+            const a = Math.max(0, k - 1), b = Math.min(n, k + 1);
+            rs.push(+((Math.atan2(ys[b] - ys[a], xs[b] - xs[a]) * 180) / Math.PI).toFixed(1));
+          }
+          return { xs, ys, rs, len };
+        }
+
+        // ---------- wires
+        const svg = $("#wires");
+        function wire(id, pts, cls) {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("id", id);
+          if (cls) p.setAttribute("class", cls);
+          p.setAttribute("d", "M" + pts.map((q) => q.x.toFixed(1) + " " + q.y.toFixed(1)).join(" L"));
+          svg.appendChild(p);
+          const L = Math.ceil(p.getTotalLength()) + 2;
+          if (!cls) { p.setAttribute("stroke-dasharray", L + " " + L); p.setAttribute("stroke-dashoffset", L); }
+          else p.setAttribute("opacity", 0);
+          return { el: p, L };
+        }
+        const W = {
+          phone: wire("w-phone", clientSeg(CX.phone)),
+          laptop: wire("w-laptop", clientSeg(CX.laptop)),
+          desk: wire("w-desk", clientSeg(CX.desk)),
+          dc: wire("w-dc", directSeg(540)),
+          d1: wire("w-d1", directSeg(SX[1])),
+          lb: wire("w-lb", [P(540, M.y), P(540, LBT)]),
+          l1: wire("w-l1", lbSeg(SX[1])),
+          l2: wire("w-l2", lbSeg(SX[2])),
+          l3: wire("w-l3", lbSeg(SX[3])),
+          bL: wire("w-botL", botSeg(BX.botL), "botw"),
+          bR: wire("w-botR", botSeg(BX.botR), "botw"),
+        };
+        const draw = (w, t, d = 0.7) => tl.to(w.el, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+
+        // ---------- per-server bookkeeping + fx pools
+        const fx = $("#fx");
+        const mk = (cls) => { const d = document.createElement("div"); d.className = cls; fx.appendChild(d); return d; };
+        const S = {};
+        [1, 2, 3].forEach((k) => {
+          const el = $("#s" + k);
+          S[k] = { el, box: el.querySelector(".box"), flash: el.querySelector(".flash"), fill: el.querySelector(".fill"), req: el.querySelector(".req"),
+            n: 0, prox: { v: 0 }, rings: [mk("ring"), mk("ring"), mk("ring"), mk("ring")], ri: 0 };
+        });
+        function bump(k, t) {
+          const s = S[k], from = s.n, to = ++s.n;
+          tl.fromTo(s.prox, { v: from }, { v: to, duration: 0.04, ease: "none", immediateRender: false, onUpdate: () => { s.req.textContent = Math.round(s.prox.v) + " req"; } }, t);
+        }
+        function ripple(k, t) {
+          const s = S[k], r = s.rings[s.ri++ % s.rings.length];
+          tl.set(r, { x: sxAt(k, t), y: STOP + 4 }, t);
+          tl.fromTo(r, { opacity: 0.85, scale: 0.55 }, { opacity: 0, scale: 1.5, duration: 0.5, ease: "power2.out", immediateRender: false }, t);
+        }
+        function flash(k, t) {
+          tl.fromTo(S[k].flash, { opacity: 0.55 }, { opacity: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, t);
+        }
+        const tags = [mk("btag"), mk("btag"), mk("btag")];
+        tags.forEach((g) => { g.innerHTML = "<span>\u2715</span><span>BLOCKED</span>"; });
+        let tagi = 0, hits = 0;
+        function explode(hx, at, big) {
+          const y = WALLY + 2;
+          const core = mk("boom");
+          tl.set(core, { x: hx, y }, at);
+          tl.fromTo(core, { opacity: 1, scale: 0.3 }, { opacity: 0, scale: big ? 3.4 : 1.9, duration: big ? 0.75 : 0.45, ease: "power2.out", immediateRender: false }, at);
+          const sh = mk("shock");
+          tl.set(sh, { x: hx, y }, at);
+          tl.fromTo(sh, { opacity: 1, scale: 0.2 }, { opacity: 0, scale: big ? 4.2 : 2.3, duration: big ? 0.9 : 0.55, ease: "power2.out", immediateRender: false }, at);
+          if (big) {
+            const sh2 = mk("shock");
+            tl.set(sh2, { x: hx, y }, at + 0.1);
+            tl.fromTo(sh2, { opacity: 0.8, scale: 0.2 }, { opacity: 0, scale: 3.0, duration: 0.8, ease: "power2.out", immediateRender: false }, at + 0.1);
+            tl.fromTo("#cf .wflash", { opacity: 0.95 }, { opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, at);
+            tl.to("#cf .wall", { keyframes: { y: [0, 7, -4, 2, 0], easeEach: "none" }, duration: 0.3, ease: "none" }, at);
+          }
+          const n = big ? 14 : 6;
+          for (let j = 0; j < n; j++) {
+            const s = mk(j % 2 ? "shard o" : "shard");
+            const ang = ((-172 + (164 * (j + rnd() * 0.8)) / n) * Math.PI) / 180;
+            const dist = (big ? 230 : 110) + rnd() * (big ? 120 : 70);
+            const dur = (big ? 1.0 : 0.6) + rnd() * 0.25;
+            tl.set(s, { x: hx, y, opacity: 1, scale: big ? 1.3 : 1, rotation: 0 }, at);
+            tl.to(s, { x: hx + Math.cos(ang) * dist, y: y + Math.sin(ang) * dist * 0.75, rotation: (rnd() > 0.5 ? 1 : -1) * (200 + rnd() * 260), scale: 0.3, opacity: 0, duration: dur, ease: "power2.out" }, at);
+          }
+          hits++;
+          if (big || hits % 12 === 0) {
+            const g = tags[tagi++ % tags.length];
+            const gx = Math.min(900, Math.max(180, hx));
+            tl.set(g, { x: gx }, at);
+            tl.fromTo(g, { opacity: 0, scale: 0.5, y: y + 70 }, { opacity: 1, scale: big ? 1.15 : 1, y: y + 104, duration: 0.28, ease: "back.out(2.2)", immediateRender: false }, at + 0.04);
+            tl.to(g, { opacity: 0, scale: 0.8, duration: 0.25, ease: "power2.in" }, at + (big ? 0.42 : 0.5));
+          }
+        }
+        const blocked = { n: 0, prox: { v: 0 } };
+        const bbEl = $("#bb");
+
+        // ---------- packets
+        const layer = $("#pk");
+        function send(t, src, route, k, opts = {}) {
+          const isBot = src.startsWith("bot");
+          let pts;
+          if (isBot) pts = route === "block" ? botBlockSeg(BX[src], opts.hx) : join(botSeg(BX[src]), [P(540, WALLY), P(540, LBB)], lbSeg(SX[k]));
+          else if (route === "dc") pts = join(clientSeg(CX[src]), directSeg(540));
+          else if (route === "d1") pts = join(clientSeg(CX[src]), directSeg(SX[1]));
+          else pts = join(clientSeg(CX[src]), [P(540, M.y), P(540, LBB)], lbSeg(SX[k]));
+          const r = resample(pts, 12);
+          const d = opts.dur || r.len / SPEED;
+          const el = document.createElement("div");
+          el.className = isBot ? "p bot" : "p";
+          layer.appendChild(el);
+          tl.set(el, { x: r.xs[0], y: r.ys[0], rotation: r.rs[0], opacity: 1 }, t);
+          tl.to(el, { keyframes: { x: r.xs, y: r.ys, rotation: r.rs, easeEach: "none" }, duration: d, ease: "none" }, t);
+          tl.set(el, { opacity: 0 }, t + d);
+          const at = t + d;
+          if (route === "block") {
+            explode(opts.hx, at, opts.big);
+            const from = blocked.n, to = ++blocked.n;
+            tl.fromTo(blocked.prox, { v: from }, { v: to, duration: 0.04, ease: "none", immediateRender: false, onUpdate: () => { bbEl.textContent = Math.round(blocked.prox.v); } }, at);
+            return at;
+          }
+          bump(k, at);
+          if (opts.flash) flash(k, at);
+          if (opts.ring) ripple(k, at);
+          return at;
+        }
+
+        // ---------- header + narration (word-by-word)
+        tl.fromTo("#logo img", { opacity: 0, y: -16 }, { opacity: 0.9, y: 0, duration: 0.6, ease: "power3.out" }, 0.1);
+        tl.fromTo("#title1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.2);
+        tl.fromTo("#title1 .pill", { scale: 0.6 }, { scale: 1, duration: 0.6, ease: "back.out(2)" }, 0.35);
+        tl.to("#title1", { opacity: 0, y: -20, duration: 0.4, ease: "power2.in" }, 21.6);
+        tl.fromTo("#title2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 22.0);
+        tl.fromTo("#title2 .pill", { scale: 0.6 }, { scale: 1, duration: 0.6, ease: "back.out(2)" }, 22.1);
+
+        const MARK = { "!": "hot", "^": "acc", "~": "cf", "+": "ok" };
+        function splitStep(el) {
+          const raw = el.textContent.trim();
+          el.textContent = "";
+          raw.split(/\s+/).forEach((w) => {
+            const s = document.createElement("span");
+            s.className = "w";
+            if (MARK[w[0]]) { s.className += " " + MARK[w[0]]; w = w.slice(1); }
+            s.textContent = w;
+            el.appendChild(s);
+            el.appendChild(document.createTextNode(" "));
+          });
+          return el.querySelectorAll(".w");
+        }
+        const STEPS = [0.6, 4.0, 8.0, 10.0, 12.0, 16.0, 18.0, 22.0, 26.0, 32.0];
+        STEPS.forEach((t, i) => {
+          const el = $("#st" + (i + 1));
+          const words = splitStep(el);
+          tl.fromTo(words, { opacity: 0, y: 16, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.42, ease: "power3.out", stagger: 0.065 }, t);
+          const next = STEPS[i + 1] !== undefined ? STEPS[i + 1] : 33.8;
+          tl.to(words, { opacity: 0, y: -12, filter: "blur(6px)", duration: 0.28, ease: "power2.in", stagger: 0.012 }, next - 0.32);
+        });
+
+        // ambient drift of the dot grid
+        tl.fromTo("#bg", { y: 0 }, { y: 88, duration: 40, ease: "none" }, 0);
+
+        // ---------- 0-4: one client, one server
+        tl.fromTo("#c-laptop", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.3);
+        tl.fromTo("#lblc", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.4);
+        tl.set("#s1", { x: 0 }, 0);
+        tl.fromTo("#s1 .box", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, 0.45);
+        tl.fromTo(["#s1 .name", "#s1 .bar", "#s1 .req"], { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.7);
+        tl.fromTo("#stats", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.6);
+        tl.set("#h11", { opacity: 1 }, 0.6);
+        draw(W.laptop, 0.6, 0.3);
+        draw(W.dc, 0.8, 0.5);
+        tl.fromTo(S[1].fill, { width: "0%" }, { width: "22%", duration: 1.2, ease: "power1.inOut" }, 1.0);
+        for (let t = 1.0; t < 3.95; t += 0.5) send(t, "laptop", "dc", 1, { flash: true, ring: true });
+
+        // ---------- 4-8: more clients, the server buckles
+        tl.fromTo("#c-phone", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.7)" }, 4.1);
+        tl.fromTo("#c-desk", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.7)" }, 4.3);
+        draw(W.phone, 4.3, 0.5);
+        draw(W.desk, 4.5, 0.5);
+        const ord = ["phone", "laptop", "desk"];
+        let ci = 0;
+        for (let t = 4.2; t < 7.0; t += 0.15) send(t, ord[ci++ % 3], "dc", 1, { ring: true });
+        tl.to(S[1].fill, { width: "100%", backgroundColor: "#ff4d6d", duration: 2.6, ease: "power1.in" }, 4.4);
+        tl.to(S[1].box, { borderColor: "#ff4d6d", boxShadow: "0 0 46px 6px rgba(255,77,109,0.55)", duration: 1.8, ease: "power1.in" }, 5.0);
+        tl.to("#s1 .led", { backgroundColor: "#ff4d6d", boxShadow: "0 0 8px #ff4d6d", duration: 0.6 }, 6.0);
+        tl.to(S[1].box, { keyframes: { x: [0, -5, 5, -4, 4, -3, 3, 0], easeEach: "none" }, duration: 0.5, ease: "none" }, 6.6);
+        tl.to(S[1].box, { keyframes: { x: [0, -5, 5, -4, 4, 0], easeEach: "none" }, duration: 0.4, ease: "none" }, 7.3);
+        tl.to("#redwash", { opacity: 0.8, duration: 2.0, ease: "power1.in" }, 5.4);
+        tl.to("#redwash", { opacity: 0, duration: 1.0 }, 8.2);
+        // camera leans in on the struggling server, then pulls back out
+        tl.to("#stage", { scale: 1.06, transformOrigin: "540px 1240px", duration: 3.2, ease: "power1.inOut" }, 4.4);
+        tl.to("#stage", { scale: 1, duration: 0.8, ease: "power3.inOut" }, 7.9);
+        const q = $("#s1 .q");
+        const QN = 9, qd = [];
+        for (let i = 0; i < QN; i++) {
+          const d = document.createElement("div");
+          d.className = "qd";
+          d.style.top = 110 - i * 24 + "px";
+          q.appendChild(d);
+          qd.push(d);
+          tl.fromTo(d, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)", immediateRender: false }, 5.0 + i * 0.3);
+        }
+        const rt = $("#rt");
+        const rtp = { v: 70 };
+        const rtUpd = () => { rt.textContent = Math.round(rtp.v); };
+        const rtTo = (a, b, t, d, ease) => tl.fromTo(rtp, { v: a }, { v: b, duration: d, ease, immediateRender: false, onUpdate: rtUpd }, t);
+        rtTo(70, 168, 4.3, 3.6, "power1.in");
+        tl.to(rt, { color: "#ffb547", duration: 0.4 }, 5.3);
+        tl.to(rt, { color: "#ff4d6d", duration: 0.4 }, 6.6);
+
+        // ---------- 8-10: servers added, still nobody distributes
+        tl.to(W.dc.el, { opacity: 0, duration: 0.4 }, 8.0);
+        tl.to("#s1", { x: -270, duration: 0.8, ease: "power3.inOut" }, 8.05);
+        draw(W.d1, 8.6, 0.6);
+        tl.fromTo("#s2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.6)" }, 8.6);
+        tl.fromTo("#s3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.6)" }, 8.85);
+        tl.set("#h11", { opacity: 0 }, 8.9);
+        tl.fromTo("#h33", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)", immediateRender: false }, 8.9);
+        for (let t = 8.7; t < 9.75; t += 0.2) send(t, ord[ci++ % 3], "d1", 1, { ring: true });
+
+        // ---------- 10-12: the load balancer lands
+        tl.to(W.d1.el, { opacity: 0, duration: 0.45 }, 10.0);
+        tl.fromTo("#lb", { opacity: 0, y: -160, scale: 0.75 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.in" }, 10.15);
+        tl.to("#stage", { keyframes: { y: [0, 10, -6, 4, -2, 0], easeEach: "none" }, duration: 0.4, ease: "none" }, 10.6);
+        tl.fromTo("#lbwave i", { opacity: 0.9, scale: 0.4 }, { opacity: 0, scale: 1.6, duration: 0.8, ease: "power2.out", stagger: 0.15, immediateRender: false }, 10.6);
+        tl.fromTo("#lb .card", { boxShadow: "0 0 0 2px rgba(255,255,255,0.6) inset, 0 0 120px 40px rgba(166,166,255,0.9)" }, { boxShadow: "0 0 0 2px rgba(255,255,255,0.6) inset, 0 18px 50px rgba(120,110,255,0.45)", duration: 1.2, ease: "power2.out", immediateRender: false }, 10.6);
+        draw(W.lb, 10.7, 0.3);
+        draw(W.l1, 10.9, 0.45);
+        draw(W.l2, 11.0, 0.45);
+        draw(W.l3, 11.1, 0.45);
+        tl.fromTo("#rr", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.2)" }, 11.2);
+        tl.fromTo("#lb .grill i", { backgroundColor: "rgba(166,166,255,0.28)" }, { backgroundColor: "rgba(166,166,255,0.95)", duration: 0.25, stagger: { each: 0.04, yoyo: true, repeat: 1 }, immediateRender: false }, 10.9);
+
+        // ---------- 11.5-16: round robin
+        let rr = 1;
+        for (let t = 11.5; t < 15.3; t += 0.2) { send(t, ord[ci++ % 3], "lb", rr, { flash: true, ring: true }); rr = (rr % 3) + 1; }
+        qd.forEach((d, i) => tl.to(d, { opacity: 0, scale: 0.2, duration: 0.18, ease: "power2.in" }, 11.7 + (QN - 1 - i) * 0.1));
+        tl.to(S[1].fill, { width: "38%", backgroundColor: "#3ddc97", duration: 1.4, ease: "power2.out" }, 11.9);
+        tl.to(S[1].box, { borderColor: "rgba(166,166,255,0.55)", boxShadow: "0 0 0px 0px rgba(255,77,109,0)", duration: 1.0 }, 11.9);
+        tl.to("#s1 .led", { backgroundColor: "#3ddc97", boxShadow: "0 0 8px #3ddc97", duration: 0.5 }, 12.0);
+        tl.fromTo(S[2].fill, { width: "0%" }, { width: "34%", duration: 1.6, ease: "power2.out", immediateRender: false }, 12.1);
+        tl.fromTo(S[3].fill, { width: "0%" }, { width: "36%", duration: 1.6, ease: "power2.out", immediateRender: false }, 12.3);
+        rtTo(168, 58, 12.0, 2.0, "power2.out");
+        tl.to(rt, { color: "#ffb547", duration: 0.3 }, 12.4);
+        tl.to(rt, { color: "#3ddc97", duration: 0.4 }, 13.0);
+        tl.fromTo("#stats", { borderColor: "rgba(166,166,255,0.16)" }, { borderColor: "rgba(61,220,151,0.6)", duration: 0.5, yoyo: true, repeat: 1, immediateRender: false }, 13.2);
+
+        // ---------- 16-18: server 2 dies
+        const sd = 16.4;
+        tl.to(S[2].box, { borderColor: "#ff4d6d", boxShadow: "0 0 50px 8px rgba(255,77,109,0.6)", duration: 0.15 }, sd);
+        tl.to(S[2].box, { keyframes: { x: [0, -7, 7, -5, 5, 0], easeEach: "none" }, duration: 0.35, ease: "none" }, sd);
+        tl.to("#stage", { keyframes: { x: [0, -6, 6, -3, 3, 0], easeEach: "none" }, duration: 0.35, ease: "none" }, sd);
+        tl.to(S[2].box, { background: "linear-gradient(180deg, #1a1a22 0%, #0d0d12 100%)", borderColor: "rgba(255,77,109,0.5)", boxShadow: "0 0 0px 0px rgba(255,77,109,0)", duration: 0.6 }, sd + 0.35);
+        tl.to("#s2 .led", { backgroundColor: "#3a3a48", boxShadow: "0 0 0px #000", duration: 0.3 }, sd + 0.1);
+        tl.to("#s2 .name", { color: "#ff4d6d", duration: 0.3 }, sd + 0.1);
+        tl.to(S[2].fill, { width: "0%", duration: 0.5 }, sd + 0.1);
+        tl.to(S[2].req, { opacity: 0, duration: 0.2 }, sd + 0.1);
+        tl.fromTo("#s2 .down", { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, sd + 0.2);
+        tl.fromTo("#s2 .x", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.4)", immediateRender: false }, sd + 0.15);
+        tl.to(W.l2.el, { stroke: "rgba(255,77,109,0.6)", duration: 0.2 }, sd + 0.1);
+        tl.to(W.l2.el, { opacity: 0.18, duration: 0.6 }, sd + 0.9);
+        tl.set("#h33", { opacity: 0 }, sd + 0.2);
+        tl.fromTo("#h23", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)", immediateRender: false }, sd + 0.2);
+        rtTo(58, 74, sd + 0.2, 0.6, "power2.out");
+        tl.to(rt, { color: "#ffb547", duration: 0.2 }, sd + 0.2);
+
+        // ---------- 16.6-33: humans keep flowing to the healthy servers (1 and 3)
+        let alt = 1;
+        for (let t = 16.6; t < 33.3; t += t < 22 ? 0.2 : 0.26) { send(t, ord[ci++ % 3], "lb", alt, { flash: true, ring: true }); alt = alt === 1 ? 3 : 1; }
+        tl.to(S[1].fill, { width: "52%", duration: 1.5, ease: "power2.out" }, 18.2);
+        tl.to(S[3].fill, { width: "54%", duration: 1.5, ease: "power2.out" }, 18.3);
+        rtTo(74, 66, 18.2, 1.2, "power2.out");
+        tl.to(rt, { color: "#3ddc97", duration: 0.4 }, 18.4);
+        tl.to(["#w-l1", "#w-l3"], { stroke: "rgba(61,220,151,0.55)", duration: 0.6 }, 18.3);
+
+        // ---------- 22-26: DDoS — a botnet floods the site
+        tl.fromTo(["#botL", "#botR"], { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)", stagger: 0.12 }, 22.2);
+        tl.fromTo("#lblb", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 22.3);
+        tl.to([W.bL.el, W.bR.el], { opacity: 1, duration: 0.4 }, 22.4);
+        tl.to("#redwash", { opacity: 1, duration: 1.6 }, 22.6);
+        let side = 0, bk = 1;
+        for (let t = 22.5; t < 25.2; t += 0.065) { send(t, side++ % 2 ? "botR" : "botL", "lb", bk); bk = bk === 1 ? 3 : 1; }
+        [1, 3].forEach((k, i) => {
+          tl.to(S[k].fill, { width: "100%", backgroundColor: "#ff4d6d", duration: 1.6, ease: "power1.in" }, 22.9 + i * 0.1);
+          tl.to(S[k].box, { borderColor: "#ff4d6d", boxShadow: "0 0 50px 8px rgba(255,77,109,0.6)", duration: 1.2 }, 23.2 + i * 0.1);
+          tl.to("#s" + k + " .led", { backgroundColor: "#ff4d6d", boxShadow: "0 0 8px #ff4d6d", duration: 0.4 }, 23.6);
+          tl.fromTo("#s" + k + " .e503", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)", immediateRender: false }, 24.2 + i * 0.15);
+        });
+        tl.to("#lb .card", { boxShadow: "0 0 0 2px rgba(255,255,255,0.6) inset, 0 0 60px 12px rgba(255,77,109,0.7)", duration: 1.0 }, 23.4);
+        rtTo(66, 486, 22.6, 3.0, "power2.in");
+        tl.to(rt, { color: "#ffb547", duration: 0.3 }, 23.0);
+        tl.to(rt, { color: "#ff4d6d", duration: 0.3 }, 23.8);
+        tl.to("#stage", { keyframes: { x: [0, -4, 4, -3, 3, -4, 4, -2, 2, 0], y: [0, 2, -2, 3, -3, 2, -2, 1, -1, 0], easeEach: "none" }, duration: 1.4, ease: "none" }, 24.0);
+
+        // ---------- 26-32: Cloudflare stops the fakes at the edge
+        tl.fromTo("#cf", { opacity: 0, scaleX: 0.1, y: -40 }, { opacity: 1, scaleX: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 25.85);
+        tl.to("#stage", { keyframes: { y: [0, 9, -5, 3, 0], easeEach: "none" }, duration: 0.35, ease: "none" }, 26.3);
+        tl.fromTo("#cf .wall", { boxShadow: "0 0 0 2px rgba(255,220,170,0.55) inset, 0 0 140px 50px rgba(246,130,31,0.95)" }, { boxShadow: "0 0 0 2px rgba(255,220,170,0.55) inset, 0 0 60px 10px rgba(246,130,31,0.45)", duration: 1.2, ease: "power2.out", immediateRender: false }, 26.3);
+        tl.to(bbEl, { color: "#f6821f", duration: 0.3 }, 26.4);
+        // three slow, close-up hits first (camera leans in on the wall), then the full flood
+        tl.to("#stage", { scale: 1.12, transformOrigin: "540px 740px", duration: 0.6, ease: "power3.out" }, 26.35);
+        tl.to("#stage", { scale: 1, duration: 0.7, ease: "power3.inOut" }, 28.15);
+        send(26.0, "botL", "block", 0, { hx: 430, big: true, dur: 1.05 });
+        send(26.45, "botR", "block", 0, { hx: 660, big: true, dur: 1.05 });
+        send(26.85, "botL", "block", 0, { hx: 360, big: true, dur: 1.05 });
+        for (let t = 27.9; t < 31.3; t += 0.08) {
+          const left = side++ % 2 === 0;
+          send(t, left ? "botL" : "botR", "block", 0, { hx: left ? 310 + rnd() * 215 : 555 + rnd() * 215 });
+        }
+        tl.fromTo("#cf .heat", { opacity: 0 }, { opacity: 0.9, duration: 0.4, immediateRender: false }, 27.0);
+        tl.to("#cf .heat", { opacity: 0.45, duration: 0.22, yoyo: true, repeat: 11, ease: "sine.inOut" }, 28.7);
+        tl.to("#cf .heat", { opacity: 0, duration: 0.6 }, 31.6);
+        const vib = [];
+        for (let i = 0; i < 28; i++) vib.push(i % 2 ? -2.5 : 2.5);
+        vib.push(0);
+        tl.to("#cf .wall", { keyframes: { y: vib, easeEach: "none" }, duration: 2.6, ease: "none" }, 28.7);
+        tl.to("#redwash", { opacity: 0, duration: 1.4 }, 27.0);
+        [1, 3].forEach((k, i) => {
+          tl.to(S[k].fill, { width: "46%", backgroundColor: "#3ddc97", duration: 1.4, ease: "power2.out" }, 27.0 + i * 0.1);
+          tl.to(S[k].box, { borderColor: "rgba(166,166,255,0.55)", boxShadow: "0 0 0px 0px rgba(255,77,109,0)", duration: 1.0 }, 27.1 + i * 0.1);
+          tl.to("#s" + k + " .led", { backgroundColor: "#3ddc97", boxShadow: "0 0 8px #3ddc97", duration: 0.4 }, 27.4);
+          tl.to("#s" + k + " .e503", { opacity: 0, duration: 0.3 }, 27.2);
+        });
+        tl.to("#lb .card", { boxShadow: "0 0 0 2px rgba(255,255,255,0.6) inset, 0 18px 50px rgba(120,110,255,0.45)", duration: 1.0 }, 27.0);
+        rtTo(486, 64, 27.0, 2.0, "power2.out");
+        tl.to(rt, { color: "#ffb547", duration: 0.3 }, 27.5);
+        tl.to(rt, { color: "#3ddc97", duration: 0.4 }, 28.3);
+        tl.to([W.bL.el, W.bR.el], { opacity: 0.35, duration: 0.6 }, 31.4);
+        tl.to(["#botL", "#botR"], { opacity: 0.35, duration: 0.6 }, 31.4);
+
+        // ---------- 32-34: calm, everything green
+        tl.fromTo("#stats", { borderColor: "rgba(166,166,255,0.16)" }, { borderColor: "rgba(61,220,151,0.6)", duration: 0.5, yoyo: true, repeat: 1, immediateRender: false }, 32.2);
+
+        // ---------- outro (34-40)
+        tl.to("#stage", { opacity: 0.12, scale: 0.9, transformOrigin: "540px 1000px", filter: "blur(6px)", duration: 0.9, ease: "power2.inOut" }, 34.0);
+        tl.to(["#title2", "#logo img"], { opacity: 0, y: -20, duration: 0.5, ease: "power2.in" }, 33.9);
+        tl.fromTo("#ologo", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.6)" }, 34.4);
+        tl.fromTo("#ologo img", { filter: "drop-shadow(0 0 40px rgba(166,166,255,0.9))" }, { filter: "drop-shadow(0 0 0px rgba(166,166,255,0))", duration: 1.4, ease: "power2.out", immediateRender: false }, 34.5);
+        tl.fromTo("#otag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 34.9);
+        tl.fromTo("#ourl", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.8)" }, 35.4);
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

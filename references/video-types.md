@@ -52,3 +52,10 @@ names a platform.
 
 Combine routes: footage via `edit.json`, designed parts as a HyperFrames composition rendered separately, then
 drop the rendered MP4 into `edit.json` as a clip (it's just footage). Any size, any length, any language.
+
+## NYXON house styles
+
+Nine edit models shipped for the NYXON page (tech explainer diagrams, algorithm loops, a faceless voice explainer,
+two talking-head series looks, beat montage, strobe post, brand promos, brand overlays/language versions) — each with
+a tested recipe: [house-styles.md](house-styles.md). "Make one like this" from a reference reel:
+[reference-remake.md](reference-remake.md).

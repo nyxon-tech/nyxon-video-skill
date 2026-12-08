@@ -7,8 +7,13 @@ description: >
   event recaps, lyric/music videos, data videos, booth-monitor loops, motion graphics, title cards and logo stings. Also edits the user's own footage like ChatCut: give it a folder of
   clips and photos and it cuts a beat-synced reel with captions, music, text and an end card, then revises it
   from plain-language feedback ("shorter", "drop the third clip", "bigger title"). Persian (RTL, Vazirmatn) and
-  English. Use whenever someone asks to make, edit, cut, caption, resize, re-time, add music to, or render a video
-  or animation, turn photos into a reel, or asks which video tools/AI to use.
+  English. Carries the NYXON house styles shipped on Instagram (tech explainer diagram reels, algorithm/concept
+  loops, faceless voice explainers with a mascot, the «۱۰ روز ۱۰ شغل» talking-head series in ChatCut, beat/unzoom
+  montages, strobe transition posts, brand promos, logo overlays and language versions) with recipes, templates and
+  the team's feedback rules; remakes a reference reel "like this one" for a brand; fixes iPhone HDR brightness;
+  masters to -14 LUFS for Instagram. Use whenever someone asks to make, edit, cut, caption, resize, re-time, add
+  music to, or render a video or animation, turn photos into a reel, says «مثل قبلی‌ها» / «همین سبک» / «یکی مثل
+  این بساز», or asks which video tools/AI to use.
 license: Proprietary (Nyxon internal)
 metadata:
   short-description: Any video, any topic — motion graphics and footage editing for AI agents
@@ -25,8 +30,9 @@ topic**: brand kits (`brands/`) carry colours, font, logo and handles; NYXON is 
 ffmpeg for footage, local Python for music/beats/transcripts, and optional AI generators for anything that must
 be filmed or voiced.
 
-Everything here was used to ship real videos (a 15 s expo story, a 90 s looping booth video, reels from phone
-footage). Paths below are relative to this skill's folder; `$SKILL` means its absolute path.
+Everything here was used to ship real videos: a 15 s expo story, a 90 s looping booth video, and about 30 NYXON
+Instagram reels (tech explainers, algorithm loops, a talking-head series, montages, promos) whose edit models are
+kept as house styles in [references/house-styles.md](references/house-styles.md). Paths below are relative to this skill's folder; `$SKILL` means its absolute path.
 
 ## 0 · First run on a machine
 
@@ -46,6 +52,11 @@ Nothing is limited to one format: `edit.json` takes any `format` or `"size": [W,
 
 | The user… | Path | Read |
 |---|---|---|
+| wants a **NYXON video "like the previous ones"**, names one we made, or gives a topic for the NYXON page | **House style** → pick the row, follow its recipe | [references/house-styles.md](references/house-styles.md) + [owner-preferences.md](references/owner-preferences.md) |
+| drops **someone else's reel** and says "make one like this" | **Reference remake** → study, adapt (RTL, brand, Persian), build in the matching house style | [references/reference-remake.md](references/reference-remake.md) |
+| gives a **folder of numbered iPhone talking-head clips** (series episode) | ChatCut + HyperFrames overlay (`scripts/reel-kit/`) | [styles/talking-head-cards.md](references/styles/talking-head-cards.md) · [chatcut.md](references/chatcut.md) |
+| complains footage is **too bright / washed out** (iPhone HDR) | `reel-kit/to_phone.sh` or `to_sdr.sh` before editing | [references/hdr-iphone.md](references/hdr-iphone.md) |
+| gives a **topic + "explain it in a reel"** | `new-project.sh <dir> explainer <brand>` | [styles/explainer-diagram.md](references/styles/explainer-diagram.md) |
 | gives **clips and/or photos** and wants a reel/story/edit | **Footage edit** → `ingest.py` → `edit.json` → `build_edit.py` | [references/footage-editing.md](references/footage-editing.md) |
 | wants a **designed video from text** (promo, explainer, launch, ad, title card, loop) | **Motion graphics** → template or custom composition | [references/motion-graphics.md](references/motion-graphics.md) |
 | gives a **website / product** to show | Motion graphics + `screenshot.mjs` / `capture_webgl.mjs` | [references/capture.md](references/capture.md) |
@@ -83,8 +94,11 @@ first (hook in the first second), vary scale (wide → close), end on the brand.
 
 **Motion graphics (designed from text)**
 ```bash
-bash $SKILL/scripts/new-project.sh <project-dir> story|landscape <brand-kit>
+bash $SKILL/scripts/new-project.sh <project-dir> story|landscape|explainer|talking-head <brand-kit>
 ```
+`explainer` = the NYXON tech-reel look (title pill, word-by-word narration, diagram with comet packets, state-table
+stats, save chip, X-assembly outro); `talking-head` = transparent overlay layer for ChatCut (alpha WebM).
+Story-synced music: `scripts/story_score.py plan.json` ([references/audio.md](references/audio.md)).
 Then edit `index.html` (✏️ blocks, scene clock `T_*`), or write a custom composition following
 [references/hyperframes-contract.md](references/hyperframes-contract.md). For bigger pieces study
 `examples/nyxon-booth-loop` (90 s, 8 scenes, live website capture) and `examples/nyxon-expo-story`.
@@ -102,6 +116,11 @@ Professional defaults for easing, transitions, captions and the mix: [references
 **Open the contact sheet and look at it.** Check: text inside safe zones, nothing cut off, Persian shaping and
 numerals right, no empty/black frames, cuts on beat, logo and CTA readable. Fix and re-render; keep the previous
 render renamed (`v1-…mp4`) when the change is big.
+
+For Instagram also run `bash $SKILL/scripts/master_social.sh renders/raw.mp4 "renders/<Name>.mp4"` (−14 LUFS,
+≤ −1.5 dBTP after AAC) and `bash $SKILL/scripts/safezone_check.sh "renders/<Name>.mp4"` (x 60–940, y 230–1500) —
+checklist: [references/instagram-delivery.md](references/instagram-delivery.md). Audio-only changes never need a
+re-render: `scripts/remix_audio.py`.
 
 ## 5 · Deliver
 
@@ -125,13 +144,20 @@ what you assumed, and anything you could not do. Show the file, don't just name 
    third-party logos or ads they didn't ask for. Don't download from sites that forbid it; don't bypass CAPTCHAs.
 9. **Revisions change only what was asked.** If the user liked a part, leave it byte-identical.
 10. **Report honestly:** if QA flags something you didn't fix, say so.
+11. **Frame 0 is composed** (it is the hook and the cover); outros end on the brand, never a fade to black.
+12. **Talking-head audio stays as recorded** unless the user asks — then A/B first ([owner-preferences.md](references/owner-preferences.md)).
+13. **Calm and readable beats fast:** narration lines complete within 0.5 s and hold 4–6 s; ~1.35 s per algorithm step.
+14. **Animations tell the truth:** simulate the real algorithm/system and animate its events; all numbers from one state table.
 
 ## Map
 
 | Path | What |
 |---|---|
-| `scripts/` | `doctor.sh` · `install-*.sh/ps1` · `new-project.sh` · `ingest.py` · `beats.py` · `transcribe.py` · `autocut.py` · `build_edit.py` · `synth_bgm.py` · `master_audio.sh` · `screenshot.mjs` · `capture_webgl.mjs` · `render.sh` · `qa.sh` |
-| `templates/` | `story-9x16` (15 s) and `landscape-16x9` (20 s, loopable) — brand-neutral, filled from a kit |
+| `scripts/` | `doctor.sh` · `install-*.sh/ps1` · `new-project.sh` · `ingest.py` · `beats.py` · `transcribe.py` · `autocut.py` · `build_edit.py` · `synth_bgm.py` · `story_score.py` · `master_audio.sh` · `master_social.sh` · `safezone_check.sh` · `remix_audio.py` · `screenshot.mjs` · `capture_webgl.mjs` · `render.sh` · `qa.sh` |
+| `scripts/reel-kit/` | talking-head + ChatCut tools: `env.sh` (finds ffmpeg/Chrome/plugins on any OS) · `hf.sh` · `to_phone.sh` · `to_sdr.sh` · `grade_test.sh` · `contact_sheet.sh` · `compare_frames.sh` · `speech_bounds.py` · `sync_audio.py` · `map_times.py` · `composite_qa.mjs` · `upload.sh` · `patch_upload_helper.sh` · `find_export.sh` |
+| `templates/` | `story-9x16` (15 s), `landscape-16x9` (20 s, loopable), `explainer-reel-9x16` (NYXON tech reel, 20 s), `talking-head-overlay` (transparent series layer) — filled from a kit |
+| `components/` | `nyxon-x-outro.html` (X-assembly outro), `word-captions.js` (narration + karaoke captions) |
+| `references/styles/` | one recipe per house style (9) — index in [references/house-styles.md](references/house-styles.md) |
 | `brands/` | `neutral`, `nyxon` — copy one to make a new kit ([references/brand-kits.md](references/brand-kits.md)) |
 | `references/` | **video types**, footage editing, motion graphics, craft numbers, HyperFrames contract, formats, Persian, audio, capture, render/QA, revisions, brand kits, troubleshooting, **tools & tech catalog** — index in [references/README.md](references/README.md) |
 | `prompts/` | ready prompts ([Persian](prompts/prompts.fa.md) + [English](prompts/prompts.en.md)) for every kind of video — give them to beginners |

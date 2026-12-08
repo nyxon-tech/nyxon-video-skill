@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Regular.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Bold.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Vazirmatn"; src: url("assets/fonts/Vazirmatn-Black.woff2") format("woff2"); font-weight: 900; }
+      @font-face { font-family: "Outfit"; src: url("assets/fonts/Outfit-Variable.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "CodeMono"; src: url("assets/fonts/CascadiaMono.ttf") format("truetype"); }
+
+      /* Nyxon take on "Cycle Detection" (Floyd). Safe zone x 60-940, y 230-1500.
+         Mirrored for RTL: head on the right, the loop on the left. slow = blue, fast = orange, meet = green. */
+      :root { --bg: #050508; --fg: #f2f2fa; --mut: #8e92b2; --acc: #a6a6ff; --s: #60a5fa; --f: #f5a524; --ok: #34d399; --k: #c084fc; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: "Outfit", sans-serif; }
+      .fa { font-family: "Vazirmatn", sans-serif; direction: rtl; }
+      .mono { font-family: "CodeMono", monospace; }
+      #bg { position: absolute; left: 0; top: -40px; width: 1080px; height: 2000px;
+        background-image: radial-gradient(rgba(180, 180, 255, 0.06) 2px, transparent 2.6px); background-size: 44px 44px; background-position: 18px 18px; }
+      #bloom { position: absolute; left: -300px; top: 240px; width: 1600px; height: 900px; opacity: 0.8;
+        background: radial-gradient(closest-side, rgba(110, 100, 255, 0.10), transparent 100%); }
+      #bloomN { position: absolute; left: -300px; top: 300px; width: 1600px; height: 1200px; opacity: 0;
+        background: radial-gradient(closest-side, rgba(140, 120, 255, 0.3), transparent 100%); }
+      #topbar { position: absolute; left: 0; top: 0; height: 6px; width: 0%; background: linear-gradient(90deg, #60a5fa, #a6a6ff, #f5a524); }
+
+      #logo { position: absolute; left: 0; width: 1000px; top: 134px; display: flex; justify-content: center; }
+      #logo img { height: 34px; width: auto; display: block; opacity: 0.9; }
+      #title { position: absolute; left: 60px; width: 880px; top: 214px; text-align: center; font-weight: 900; font-size: 76px; line-height: 100px; white-space: nowrap; }
+      #chips { position: absolute; left: 60px; width: 880px; top: 322px; display: flex; justify-content: center; gap: 16px; direction: rtl; }
+      .cx { height: 46px; border-radius: 23px; display: flex; align-items: center; gap: 12px; padding: 0 20px; white-space: nowrap; }
+      .cx .k { font-family: "Vazirmatn", sans-serif; font-weight: 700; font-size: 22px; }
+      .cx .v { font-family: "CodeMono", monospace; font-size: 24px; color: #f2f2fa; direction: ltr; }
+      #cT { background: rgba(45, 212, 191, 0.08); border: 2px solid rgba(45, 212, 191, 0.35); } #cT .k { color: #2dd4bf; }
+      #cS { background: rgba(166, 166, 255, 0.1); border: 2px solid rgba(166, 166, 255, 0.45); } #cS .k { color: #a6a6ff; }
+
+      #graph { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+      #graph .ed { fill: none; stroke: rgba(220, 222, 240, 0.4); stroke-width: 3; stroke-linecap: round; }
+      #graph .tr { fill: none; stroke-width: 5; stroke-linecap: round; }
+      .node { position: absolute; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%;
+        background: radial-gradient(circle at 38% 30%, #6b6f82 0%, #3a3d4c 45%, #1b1c25 100%); border: 2px solid rgba(255, 255, 255, 0.28);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), inset 0 2px 2px rgba(255, 255, 255, 0.25);
+        font-family: "Vazirmatn", sans-serif; font-weight: 900; font-size: 28px; line-height: 62px; text-align: center; color: #fff; }
+      #head { position: absolute; left: 840px; width: 80px; top: 726px; text-align: center; font-family: "CodeMono", monospace; font-size: 22px; color: #9aa0b8; line-height: 28px; }
+
+      .ptr { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+      .ring { position: absolute; border-radius: 50%; }
+      #pS .ring { left: -46px; top: -46px; width: 92px; height: 92px; border: 4px solid var(--s); box-shadow: 0 0 18px 2px rgba(96, 165, 250, 0.55); }
+      #pF .ring { left: -56px; top: -56px; width: 112px; height: 112px; border: 4px solid var(--f); box-shadow: 0 0 20px 2px rgba(245, 165, 36, 0.55); }
+      .tag { position: absolute; left: -60px; width: 120px; text-align: center; font-family: "CodeMono", monospace; font-weight: 700; font-size: 22px; line-height: 26px; }
+      #pS .tag { top: 58px; color: var(--s); } #pF .tag { top: -92px; color: var(--f); }
+      .stem { position: absolute; left: -1px; width: 2px; height: 10px; }
+      #pS .stem { top: 46px; background: var(--s); } #pF .stem { top: -66px; background: var(--f); }
+      #meetRing { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--ok); opacity: 0; }
+
+      .cap { position: absolute; left: 60px; width: 880px; top: 924px; text-align: center; font-family: "Vazirmatn", sans-serif; direction: rtl; font-weight: 900; font-size: 44px; line-height: 64px; color: #fff; white-space: nowrap; opacity: 0; }
+      .cap b { font-family: "CodeMono", monospace; font-weight: 700; }
+      .cap .s { color: var(--s); } .cap .f { color: var(--f); } .cap .ok { color: var(--ok); } .cap .a { color: var(--acc); }
+      #c1 { opacity: 1; }
+
+      #code { position: absolute; left: 60px; top: 1036px; width: 880px; height: 372px; border-radius: 22px; background: #0b0c13; border: 2px solid rgba(255, 255, 255, 0.08); direction: ltr; overflow: hidden; }
+      #code .bar { position: absolute; left: 22px; top: 18px; display: flex; gap: 8px; align-items: center; }
+      #code .bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+      #code .bar span { margin-left: 12px; font-family: "CodeMono", monospace; font-size: 18px; color: #6f7390; }
+      #hl, #hl1 { position: absolute; left: 0; width: 880px; height: 52px; top: 52px; background: rgba(96, 165, 250, 0.13); border-left: 6px solid #60a5fa; }
+      #hl1 { top: 104px; background: rgba(245, 165, 36, 0.13); border-left-color: #f5a524; }
+      .ln { position: absolute; left: 36px; height: 52px; font-family: "CodeMono", monospace; font-size: 30px; line-height: 52px; color: #9aa0b8; white-space: pre; }
+      .ln .s { color: var(--s); } .ln .f { color: var(--f); } .ln .k { color: var(--k); }
+
+      #ox .aw { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; }
+      #ox .arm { position: absolute; display: block; left: 350px; top: 588px; width: 300px; height: 225px; }
+      .tl { clip-path: inset(0 50% 50% 0); } .tr2 { clip-path: inset(0 0 50% 50%); } .bl { clip-path: inset(50% 50% 0 0); } .br { clip-path: inset(50% 0 0 50%); }
+      #ox .a-tl, #ox .a-br { filter: drop-shadow(0 0 22px rgba(96, 165, 250, 0.95)); } #ox .a-tr, #ox .a-bl { filter: drop-shadow(0 0 22px rgba(245, 165, 36, 0.95)); }
+      #star { position: absolute; left: 380px; top: 580px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(166, 166, 255, 0.5) 45%, transparent 100%); opacity: 0; }
+      #oring { position: absolute; left: 350px; top: 550px; width: 300px; height: 300px; border-radius: 50%; border: 4px solid var(--acc); opacity: 0; }
+      #ologo { position: absolute; left: 0; width: 1000px; top: 850px; display: flex; justify-content: center; opacity: 0; }
+      #ologo img { height: 78px; width: auto; display: block; }
+      #otag { position: absolute; left: 60px; width: 880px; top: 975px; text-align: center; font-family: "Vazirmatn", sans-serif; direction: rtl; font-weight: 700; font-size: 44px; line-height: 70px; color: #e6e6f4; white-space: nowrap; opacity: 0; }
+      #ourl { position: absolute; left: 0; width: 1000px; top: 1076px; display: flex; justify-content: center; opacity: 0; }
+      #ourl span { font-size: 36px; font-weight: 600; letter-spacing: 0.06em; color: #0b0b1c; background: var(--acc); border-radius: 40px; padding: 10px 34px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16.5" data-width="1080" data-height="1920">
+      <div id="bg"></div>
+      <div id="bloom"></div>
+      <div id="bloomN"></div>
+
+      <div id="stage">
+        <svg id="graph" viewBox="0 0 1080 1920"></svg>
+        <div id="nodes"></div>
+        <div id="head">↑<br />head</div>
+        <div class="ptr" id="pS"><div class="ring"></div><div class="stem"></div><div class="tag">slow</div></div>
+        <div class="ptr" id="pF"><div class="ring"></div><div class="stem"></div><div class="tag">fast</div><div id="meetRing"></div></div>
+
+        <div class="cap" id="c1">این لیست <span class="a">حلقه</span> داره؟</div>
+        <div class="cap" id="c2">اشاره‌گر <b class="s">slow</b> هر بار <span class="s">یک خونه</span> جلو می‌ره.</div>
+        <div class="cap" id="c3">اشاره‌گر <b class="f">fast</b> هر بار <span class="f">دو خونه</span> می‌پره.</div>
+        <div class="cap" id="c4">اگه حلقه باشه، <b class="f">fast</b> بالاخره به <b class="s">slow</b> می‌رسه.</div>
+        <div class="cap" id="c5">به هم رسیدن؛ پس لیست <span class="ok">حلقه داره!</span></div>
+        <div class="cap" id="c6">فقط دو اشاره‌گر، <span class="a">بدون حافظه‌ی اضافه.</span></div>
+
+        <div id="code">
+          <div class="bar"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i><span>has_cycle.py</span></div>
+          <div id="hl"></div><div id="hl1"></div>
+          <div class="ln" style="top: 52px"><span class="s">slow</span> = head</div>
+          <div class="ln" style="top: 104px"><span class="f">fast</span> = head</div>
+          <div class="ln" style="top: 156px"><span class="k">while</span> <span class="f">fast</span> <span class="k">and</span> <span class="f">fast</span>.next:</div>
+          <div class="ln" style="top: 208px">    <span class="s">slow</span> = <span class="s">slow</span>.next</div>
+          <div class="ln" style="top: 260px">    <span class="f">fast</span> = <span class="f">fast</span>.next.next</div>
+          <div class="ln" style="top: 312px">    <span class="k">if</span> <span class="s">slow</span> <span class="k">is</span> <span class="f">fast</span>: <span class="k">break</span></div>
+        </div>
+      </div>
+
+      <div id="topbar"></div>
+      <div id="logo"><img src="assets/nyxon-logo-white.png" alt="nyxon" /></div>
+      <div id="title" class="fa">تشخیص حلقه</div>
+      <div id="chips">
+        <div class="cx" id="cT"><span class="k">زمان</span><span class="v">O(n)</span></div>
+        <div class="cx" id="cS"><span class="k">حافظه</span><span class="v">O(1)</span></div>
+      </div>
+
+      <div id="star"></div>
+      <div id="oring"></div>
+      <div id="ox">
+        <div class="aw a-tl"><img class="arm tl" src="assets/nyxon-x-white.png" alt="" /></div>
+        <div class="aw a-tr"><img class="arm tr2" src="assets/nyxon-x-white.png" alt="" /></div>
+        <div class="aw a-bl"><img class="arm bl" src="assets/nyxon-x-white.png" alt="" /></div>
+        <div class="aw a-br"><img class="arm br" src="assets/nyxon-x-white.png" alt="" /></div>
+      </div>
+      <div id="ologo"><img src="assets/nyxon-logo-white.png" alt="nyxon" /></div>
+      <div id="otag">کدوم الگوریتم رو برات بسازیم؟ کامنت کن 👇</div>
+      <div id="ourl" dir="ltr"><span>www.nyxon.tech</span></div>
+
+      <audio id="music" src="assets/music/bed.mp3" data-start="0" data-duration="16.5" data-volume="0.55"></audio>
+      <audio id="sfx-meet" src="assets/sfx/sparkle.mp3" data-start="10.85" data-duration="1.2" data-volume="0.22"></audio>
+      <audio id="sfx-reset" src="assets/sfx/whoosh-short.mp3" data-start="13.0" data-duration="0.6" data-volume="0.18"></audio>
+      <audio id="sfx-out" src="assets/sfx/whoosh-short.mp3" data-start="14.6" data-duration="0.6" data-volume="0.24"></audio>
+      <audio id="sfx-logo" src="assets/sfx/impact-bass-1.mp3" data-start="15.37" data-duration="1.13" data-volume="0.32"></audio>
+    </div>
+
+    <script>
+      (function () {
+        const T = 16.5;
+        const tl = gsap.timeline({ paused: true });
+        const $ = (s) => document.querySelector(s);
+        const NS = "http://www.w3.org/2000/svg";
+        const fa = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+        const D2R = Math.PI / 180;
+
+        // ---------- geometry: 1-2-3 on a line (right -> left), 4..10 on a circle, 10 links back to 4
+        const CX = 330, CY = 640, R = 190;
+        const ANG = {}; // node -> angle in degrees (counter-clockwise, 0 = right)
+        const POS = { 1: [880, CY], 2: [760, CY], 3: [640, CY] };
+        for (let k = 4; k <= 10; k++) { ANG[k] = ((k - 4) * 360) / 7; POS[k] = [CX + R * Math.cos(ANG[k] * D2R), CY - R * Math.sin(ANG[k] * D2R)]; }
+        const next = (n) => (n === 10 ? 4 : n + 1);
+        const onCircle = (a, b) => a >= 4 && b >= 4;
+        const arcPt = (deg) => [CX + R * Math.cos(deg * D2R), CY - R * Math.sin(deg * D2R)];
+        function hopPts(a, b, trim = 0) {
+          if (onCircle(a, b)) {
+            let a0 = ANG[a], a1 = b === 4 ? 360 : ANG[b];
+            const d = (trim / R) / D2R; a0 += d; a1 -= d;
+            const pts = []; for (let i = 0; i <= 16; i++) pts.push(arcPt(a0 + ((a1 - a0) * i) / 16)); return pts;
+          }
+          const [x0, y0] = POS[a], [x1, y1] = POS[b], L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+          return [[x0 + ux * trim, y0 + uy * trim], [x1 - ux * trim, y1 - uy * trim]];
+        }
+        const dOf = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+
+        const svg = $("#graph");
+        function path(d, cls, extra = {}) { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", cls); for (const k in extra) p.setAttribute(k, extra[k]); svg.appendChild(p); return p; }
+        const defs = document.createElementNS(NS, "defs");
+        defs.innerHTML = '<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="rgba(220,222,240,0.6)"/></marker>';
+        svg.appendChild(defs);
+        for (let n = 1; n <= 10; n++) path(dOf(hopPts(n, next(n), 42)), "ed", { "marker-end": "url(#ah)" });
+
+        const nodesEl = $("#nodes"), NODE = {};
+        for (let n = 1; n <= 10; n++) {
+          const d = document.createElement("div"); d.className = "node"; d.textContent = fa(n);
+          d.style.left = POS[n][0] + "px"; d.style.top = POS[n][1] + "px"; nodesEl.appendChild(d); NODE[n] = d;
+        }
+
+        // ---------- moving pointers along the real list
+        function resample(pts, n = 24) {
+          const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+          const L = cum[cum.length - 1], xs = [], ys = []; let j = 1;
+          for (let k = 0; k <= n; k++) { const d = (L * k) / n; while (j < cum.length - 1 && cum[j] < d) j++; const f = (d - cum[j - 1]) / (cum[j] - cum[j - 1] || 1); xs.push(+(pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * f).toFixed(1)); ys.push(+(pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * f).toFixed(1)); }
+          return { xs, ys };
+        }
+        function move(el, from, hops, t, dur, color) {
+          let pts = [], n = from;
+          for (let h = 0; h < hops; h++) { const m = next(n); const seg = hopPts(n, m); pts = pts.concat(h ? seg.slice(1) : seg); trail(n, m, t + (dur * h) / hops, dur / hops, color); n = m; }
+          const r = resample(pts, 20 * hops);
+          tl.to(el, { keyframes: { x: r.xs, y: r.ys, easeEach: "none" }, duration: dur, ease: "power1.inOut" }, t);
+          return n;
+        }
+        function trail(a, b, t, dur, color) {
+          const p = path(dOf(hopPts(a, b, 34)), "tr");
+          p.style.stroke = color; p.style.filter = `drop-shadow(0 0 6px ${color})`;
+          const L = Math.ceil(p.getTotalLength()) + 2;
+          gsap.set(p, { attr: { "stroke-dasharray": L + " " + L, "stroke-dashoffset": L }, opacity: 1 });
+          tl.to(p, { attr: { "stroke-dashoffset": 0 }, duration: dur, ease: "none" }, t);
+          tl.to(p, { opacity: 0, duration: 0.45 }, t + dur + 0.1);
+        }
+
+        gsap.set(["#pS", "#pF"], { x: POS[1][0], y: POS[1][1] });
+        const HL = (line, color, t) => tl.to("#hl", { y: line * 52, backgroundColor: color.replace("1)", "0.13)"), borderLeftColor: color, duration: 0.15 }, t);
+
+        // Floyd: slow 1,2,3,...  fast 1,3,5,7,9,4,6,...  -> they meet at 8 after 7 steps
+        const S0 = 1.4, SD = 1.35;
+        tl.to("#hl1", { opacity: 0, duration: 0.15 }, S0);
+        let s = 1, f = 1, t = S0;
+        for (let k = 0; k < 7; k++) {
+          t = S0 + k * SD;
+          HL(3, "rgba(96,165,250,1)", t);
+          s = move("#pS", s, 1, t, 0.55, "#60a5fa");
+          HL(4, "rgba(245,165,36,1)", t + 0.65);
+          f = move("#pF", f, 2, t + 0.65, 0.7, "#f5a524");
+        }
+        const MEET = t + 1.35; // 10.85, s === f === 8
+
+        // meeting at node s
+        HL(5, "rgba(52,211,153,1)", MEET);
+        tl.to(NODE[s], { background: "radial-gradient(circle at 38% 30%, #6ee7b7 0%, #10b981 45%, #064e3b 100%)", borderColor: "rgba(110,231,183,0.9)", duration: 0.25 }, MEET);
+        tl.fromTo(NODE[s], { scale: 1 }, { keyframes: { scale: [1, 1.22, 1] }, duration: 0.45, immediateRender: false }, MEET);
+        tl.fromTo("#meetRing", { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 2.4, duration: 0.8, ease: "power2.out", immediateRender: false }, MEET);
+        tl.fromTo("#meetRing", { opacity: 0.8, scale: 0.6 }, { opacity: 0, scale: 2.4, duration: 0.8, ease: "power2.out", immediateRender: false }, MEET + 0.45);
+        tl.to("#pS .ring", { boxShadow: "0 0 30px 8px rgba(96,165,250,0.8)", duration: 0.3, yoyo: true, repeat: 3 }, MEET);
+        tl.to("#pF .ring", { boxShadow: "0 0 34px 8px rgba(245,165,36,0.8)", duration: 0.3, yoyo: true, repeat: 3 }, MEET);
+
+        // reset to head, like the reference loop; O(1) chip lights up
+        const RESET = MEET + 2.15; // 13.0
+        tl.to(NODE[s], { background: "radial-gradient(circle at 38% 30%, #6b6f82 0%, #3a3d4c 45%, #1b1c25 100%)", borderColor: "rgba(255,255,255,0.28)", duration: 0.3 }, RESET);
+        tl.to(["#pS", "#pF"], { x: POS[1][0], y: POS[1][1], duration: 0.5, ease: "power3.inOut" }, RESET);
+        HL(0, "rgba(96,165,250,1)", RESET + 0.4);
+        tl.to("#hl1", { opacity: 1, duration: 0.15 }, RESET + 0.8);
+        tl.to("#cS", { boxShadow: "0 0 30px 4px rgba(166,166,255,0.6)", borderColor: "rgba(166,166,255,1)", scale: 1.08, duration: 0.3, yoyo: true, repeat: 1 }, RESET + 0.05);
+
+        // captions
+        const CAPS = [["#c1", 0], ["#c2", S0], ["#c3", S0 + 2 * SD], ["#c4", S0 + 4 * SD], ["#c5", MEET], ["#c6", MEET + 2.05]];
+        const OUT = MEET + 3.8; // 14.65
+        CAPS.forEach(([id, at], i) => {
+          if (at > 0) tl.fromTo(id, { opacity: 0, y: 14, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "power3.out", immediateRender: false }, at);
+          const end = CAPS[i + 1] ? CAPS[i + 1][1] : OUT;
+          tl.to(id, { opacity: 0, duration: 0.15 }, end - 0.15);
+        });
+        tl.fromTo("#c5", { scale: 1 }, { keyframes: { scale: [1, 1.06, 1] }, duration: 0.4, immediateRender: false }, MEET + 0.1);
+
+        tl.fromTo("#bg", { y: 0 }, { y: 40, duration: T, ease: "none" }, 0);
+        tl.fromTo("#topbar", { width: "0%" }, { width: "100%", duration: OUT, ease: "none" }, 0);
+
+        // =========================================================
+        // Outro (11.15-13): everything folds into the centre, the nyxon X assembles
+        // =========================================================
+        const O = OUT;
+        tl.to(["#title", "#chips", "#logo", "#topbar"], { opacity: 0, duration: 0.2, ease: "power2.in" }, O);
+        tl.to("#stage", { scale: 0.2, opacity: 0, transformOrigin: "500px 700px", duration: 0.35, ease: "power3.in" }, O);
+        tl.to("#bloom", { opacity: 0, duration: 0.3 }, O + 0.1);
+        tl.to("#bloomN", { opacity: 1, duration: 0.5 }, O + 0.28);
+        const START = { tl: [-150, -120, -90], tr: [150, -120, 90], bl: [-150, 120, 90], br: [150, 120, -90] };
+        ["tl", "tr", "bl", "br"].forEach((k, i) => {
+          tl.fromTo("#ox .a-" + k, { opacity: 0, transformOrigin: "500px 700px", x: START[k][0], y: START[k][1], rotation: START[k][2], scale: 0.3 },
+            { opacity: 1, x: 0, y: 0, rotation: 0, scale: 1, duration: 0.42, ease: "back.out(1.5)", immediateRender: false }, O + 0.3 + i * 0.03);
+        });
+        const LAND = O + 0.72;
+        tl.fromTo("#star", { opacity: 0, scale: 0.2 }, { keyframes: { opacity: [0, 1, 0], scale: [0.2, 1.3, 1.8], easeEach: "power2.out" }, duration: 0.6, immediateRender: false }, LAND);
+        tl.fromTo("#oring", { opacity: 0.9, scale: 0.5 }, { opacity: 0, scale: 1.8, duration: 0.7, ease: "power2.out", immediateRender: false }, LAND);
+        tl.to("#ox .aw", { filter: "drop-shadow(0 0 18px rgba(166,166,255,0.7))", duration: 0.5 }, LAND + 0.05);
+        tl.to("#ox", { y: -24, duration: 0.4, ease: "power2.out" }, LAND + 0.1);
+        tl.fromTo("#ologo", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", immediateRender: false }, LAND + 0.15);
+        tl.fromTo("#otag", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", immediateRender: false }, LAND + 0.25);
+        tl.fromTo("#ourl", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(1.8)", immediateRender: false }, LAND + 0.4);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

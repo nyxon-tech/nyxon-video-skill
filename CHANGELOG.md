@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.1.0 — 2026-12-08
+
+The NYXON house styles: every edit model shipped on the NYXON Instagram page (~30 videos, Sep–Dec 2026) collected as
+recipes, with their templates, tools and the team's feedback.
+
+- `references/house-styles.md` + `references/styles/` — 9 recipes: tech explainer diagram, algorithm/concept loop,
+  faceless voice explainer, talking head ↔ full-screen scenes, talking head + overlay cards, beat/unzoom montage,
+  strobe transition post, brand promos (camera board, era evolution, wrong-vs-right), brand overlays and language
+  versions.
+- `references/owner-preferences.md` (feedback that became rules), `reference-remake.md` ("make one like this"),
+  `chatcut.md` (import, call shapes, Persian captions, MG fonts, export), `hdr-iphone.md` (HLG/Dolby Vision → SDR),
+  `instagram-delivery.md` (safe zone, frame 0, −14 LUFS/−1.5 dBTP, CTA, naming).
+- Templates: `explainer-reel-9x16` (title pill, word-by-word narration, comet-packet diagram, state-table stats, save
+  chip, X-assembly outro) and `talking-head-overlay` (transparent series layer); `new-project.sh` kinds `explainer`
+  and `talking-head`; kits without a mark fall back to their logo.
+- Components: `nyxon-x-outro.html`, `word-captions.js` (narration + karaoke).
+- Scripts: `story_score.py` (story-synced original score from a JSON plan), `master_social.sh` (−14 LUFS with true
+  peak measured after AAC), `safezone_check.sh`, `remix_audio.py` (re-mix a render's audio without re-rendering),
+  `reel-kit/` (talking-head + ChatCut tools with a cross-platform `env.sh`: HDR tone-mapping, grade grids, speech
+  bounds, audio sync, time mapping, composite QA, patched upload helper, export finder, HyperFrames wrapper).
+- Examples: the load balancer and cycle detection reels; a catalogue of everything shipped.
+- References extended: audio (score, social master, voice sync, keep talking-head audio), troubleshooting (lessons
+  from shipped reels, Windows), Persian bidi gotchas, video types; prompts for each house style (fa + en).
+- Fixes: shell scripts fall back to `python` where `python3` is the Windows Store stub.
+
 ## 1.0.0 — 2026-12-07
 
 First release.

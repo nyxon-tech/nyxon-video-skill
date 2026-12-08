@@ -44,3 +44,42 @@ Fades: 0.1–0.2 s in, 1–2 s out at the end; 20–30 ms fades on every speech 
 
 `qa.sh` prints mean/max volume, silences and integrated LUFS. Listen once on phone speakers and once on headphones.
 Clipping (`max_volume` ≥ 0 dB) or speech buried under music = fix before delivering.
+
+## Story-synced original score (explainer reels)
+
+When the picture has chapters (calm → problem → fix → twist → outro), generate a score whose sections follow it:
+write `plan.json` (sections with moods, hits on reveals, an optional ⏪ rewind) and run
+`uv run --with numpy --with scipy python -I $SKILL/scripts/story_score.py plan.json work/score.wav`.
+Pick the BPM so story beats fall on bars (120 BPM → 2 s bars; 114.29 BPM made one 8.4 s pair = 4 bars). Re-run it
+whenever scene timing changes. Bed at `data-volume` 0.42–0.55 under SFX at 0.18–0.25.
+
+## Social master (Instagram / TikTok / Shorts)
+
+Master the **finished video**, not the bed: `bash $SKILL/scripts/master_social.sh renders/raw.mp4 "renders/<Name>.mp4"`
+→ −14 LUFS integrated, true peak ≤ −1.5 dBTP **measured after the AAC encode** (static gain + `alimiter` attack 1 ms,
+iterated). Loudnorm's linear mode silently falls back to dynamic when the gain needed is large, and a single click SFX
+once reached +0.9 dBTP after AAC even behind a limiter — always re-measure with `ebur128=peak=true`.
+
+## Changing only the audio of a render
+
+`python -I $SKILL/scripts/remix_audio.py <project>/index.html --exclude music --video renders/raw.mp4 --out renders/new.mp4`
+rebuilds the mix from the composition's `<audio>` tags and muxes it onto the existing render (seconds instead of a
+30-minute re-render), then master it.
+
+## Talking heads: leave the voice alone
+
+The NYXON team reverted voice isolation, gain and fades on their talking-head audio. Default: no processing. If they
+ask for cleanup, render a 10 s A/B (original vs cleaned) and let them choose before touching the whole timeline.
+
+## Syncing a separately recorded voice to camera clips (±5 ms)
+
+1. Decode both to mono 16 kHz float, full-file decode (not `-ss` seeking, so AAC priming is identical).
+2. Band-pass 150–4000 Hz (`scipy.signal.butter` + `filtfilt`), then `signal.correlate(rec, cam, 'valid', method='fft')`;
+   normalise with a cumulative-sum energy window (a long `np.convolve` kernel is too slow).
+3. Confirm with 1.5 s camera chunks correlated in a ±0.4 s window: median offset, spread < ~5 ms = no drift. Peak sign
+   can flip between microphones → use `abs`.
+4. Quick version for "is this the same take / where does clip t=0 sit in the memo":
+   `python -I $SKILL/scripts/reel-kit/sync_audio.py <memo-or-new> <clip-or-old>` (score ≈ 0.7–1.0 with a clear gap =
+   trust it; ≈ 0.3–0.4 = different take, don't).
+5. Place a WAV cut with margin; `sourceStart = offset + the video item's source start`; mute the camera audio; match
+   loudness (~−5 dB once). Room tone may jump at a cut between recordings — fine when the cut lands in silence.

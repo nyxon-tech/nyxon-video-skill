@@ -40,3 +40,15 @@ weights are bundled; add others from the release if needed.
 - [ ] handles/URLs render LTR and in the right place
 - [ ] no clipped descenders (line-height), no overflow (`npm run check` layout)
 - [ ] font actually loaded (compare with a fallback — Vazirmatn's «ه» and digits are distinctive)
+
+## Bidi gotchas met in real reels
+
+- Two Latin words as separate RTL word spans render reversed («Limit Rate») → join them with `_` in the source and
+  turn it into NBSP when splitting words (`components/word-captions.js`).
+- Latin tags in an RTL element flip their parts («200 OK» → «OK 200», «✕ BLOCKED» → «BLOCKED ✕») → `direction: ltr;
+  unicode-bidi: isolate` on the tag, or `<bdi>` around the Latin part.
+- Keep punctuation outside isolated Latin spans: `<span>Batch</span>:` — inside, the colon jumps to the other side.
+- Short Latin acronyms in Persian cards (A55, CRM, GIF) → `<bdi>`.
+- A middle dot «·» next to Persian digits reads as Persian zero («روز ۱۰ · …» → «۱۰ ۰») → use «—».
+- ChatCut captions: no ZWNJ and no «» in caption text (pieces get reordered) — HyperFrames text is fine with both.
+- Faces/mascots and UI mocks can stay LTR; mirror only the flow of the story (right → left).

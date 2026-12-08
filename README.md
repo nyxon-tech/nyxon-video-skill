@@ -86,6 +86,27 @@ The structure, pacing and numbers for every type are in [references/video-types.
   <img src="./assets/readme/showcase.svg" width="100%" alt="Frames from real videos made with this skill: an event story, a story with live footage, two photo reels, a story template, a 90-second booth loop, product scenes and a 16:9 template">
 </p>
 
+## <a name="styles"></a>House styles
+
+Nine edit models shipped on the NYXON Instagram page are kept as recipes, so "make it like the previous ones" works:
+
+| Style | Example | Length |
+| --- | --- | --- |
+| Tech explainer diagram | load balancer, CDN, DNS, rate limit, HTTP codes, database at 1B rows | 30–46 s |
+| Algorithm / concept loop | cycle detection, OSI model, 15 networking concepts, batch vs stream | 10–22 s |
+| Faceless voice explainer | «داکر به زبان ساده» — mascot + karaoke captions on the user's voice | 65 s |
+| Talking head ↔ full-screen scenes | «۱۰ روز ۱۰ شغل» days 1–5 (gold shop, salon, real estate, dentist, bookshop) | 60–92 s |
+| Talking head + overlay cards | «۱۰ روز ۱۰ شغل» days 6–10 (car, mobile, boutique, gym, spare parts) | 63–70 s |
+| Beat montage (unzoom) | office and gym unzoom reels | 6–9 s |
+| Strobe transition post | portfolio flash reel | 7.6 s |
+| Brand promos | camera board, 30 years of web, wrong-vs-right pairs | 20–51 s |
+| Brand overlays & language versions | logo/URL on a finished video, Turkish teaser | any |
+
+Recipes: [`references/house-styles.md`](references/house-styles.md) · team feedback rules:
+[`references/owner-preferences.md`](references/owner-preferences.md) · remaking someone's reel:
+[`references/reference-remake.md`](references/reference-remake.md). New starters: `new-project.sh <dir> explainer`
+and `new-project.sh <dir> talking-head`.
+
 ## <a name="start"></a>Quick start
 
 **1. Get it** (you need access to `nyxon-tech`):
@@ -204,9 +225,10 @@ Production lessons from the HyperFrames skills (captions grouping, seams, motion
 | Path | What |
 | --- | --- |
 | [`SKILL.md`](SKILL.md) | The entry point the agent reads: routing, brief, build, check, deliver, hard rules. |
-| [`references/`](references/README.md) | Video types, footage editing, motion graphics, craft numbers, formats, Persian RTL, audio, capture, render/QA, revisions, brand kits, troubleshooting, tools catalog. |
-| [`scripts/`](scripts) | `doctor` · installers · `new-project` · `ingest` · `beats` · `transcribe` · `autocut` · `build_edit` · `synth_bgm` · `master_audio` · `screenshot` · `capture_webgl` · `render` · `qa`. |
-| [`templates/`](templates) | Brand-neutral `story-9x16` (15 s) and `landscape-16x9` (20 s, loopable). |
+| [`references/`](references/README.md) | House styles (9 recipes in `styles/`), owner feedback rules, reference remakes, ChatCut, iPhone HDR, Instagram delivery, video types, footage editing, motion graphics, craft numbers, formats, Persian RTL, audio, capture, render/QA, revisions, brand kits, troubleshooting, tools catalog. |
+| [`scripts/`](scripts) | `doctor` · installers · `new-project` · `ingest` · `beats` · `transcribe` · `autocut` · `build_edit` · `synth_bgm` · `story_score` · `master_audio` · `master_social` · `safezone_check` · `remix_audio` · `screenshot` · `capture_webgl` · `render` · `qa`; [`reel-kit/`](scripts/reel-kit) for talking heads, iPhone HDR and ChatCut. |
+| [`templates/`](templates) | Brand-neutral `story-9x16` (15 s), `landscape-16x9` (20 s, loopable), `explainer-reel-9x16` (tech reel look) and `talking-head-overlay` (transparent series layer). |
+| [`components/`](components) | X-assembly outro, word-by-word narration and karaoke captions. |
 | [`brands/`](brands) | Brand kits: `neutral`, `nyxon`. Copy one to add a client. |
 | [`prompts/`](prompts) | Ready prompts in Persian and English. |
 | [`examples/`](examples) | Two shipped NYXON projects: a 15 s expo story and a 90 s booth loop. |
