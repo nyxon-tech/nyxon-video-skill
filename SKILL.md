@@ -147,13 +147,16 @@ what you assumed, and anything you could not do. Show the file, don't just name 
 11. **Frame 0 is composed** (it is the hook and the cover); outros end on the brand, never a fade to black.
 12. **Talking-head audio stays as recorded** unless the user asks — then A/B first ([owner-preferences.md](references/owner-preferences.md)).
 13. **Calm and readable beats fast:** narration lines complete within 0.5 s and hold 4–6 s; ~1.35 s per algorithm step.
-14. **Animations tell the truth:** simulate the real algorithm/system and animate its events; all numbers from one state table.
+14. **Ads and designed videos get a second opinion:** ask GPT for direction before building and for a critique of the
+    contact sheet before the final render ([gpt-codirector.md](references/gpt-codirector.md)); it advises, you decide.
+    Ad shape and sizes: [ad-video.md](references/ad-video.md).
+15. **Animations tell the truth:** simulate the real algorithm/system and animate its events; all numbers from one state table.
 
 ## Map
 
 | Path | What |
 |---|---|
-| `scripts/` | `doctor.sh` · `install-*.sh/ps1` · `new-project.sh` · `ingest.py` · `beats.py` · `transcribe.py` · `autocut.py` · `build_edit.py` · `synth_bgm.py` · `story_score.py` · `master_audio.sh` · `master_social.sh` · `safezone_check.sh` · `remix_audio.py` · `screenshot.mjs` · `capture_webgl.mjs` · `render.sh` · `qa.sh` |
+| `scripts/` | `doctor.sh` · `install-*.sh/ps1` · `new-project.sh` · `ingest.py` · `beats.py` · `transcribe.py` · `autocut.py` · `build_edit.py` · `synth_bgm.py` · `story_score.py` · `master_audio.sh` · `master_social.sh` · `safezone_check.sh` · `remix_audio.py` · `screenshot.mjs` · `gpt.mjs` (ask GPT) · `capture_webgl.mjs` · `render.sh` · `qa.sh` |
 | `scripts/reel-kit/` | talking-head + ChatCut tools: `env.sh` (finds ffmpeg/Chrome/plugins on any OS) · `hf.sh` · `to_phone.sh` · `to_sdr.sh` · `grade_test.sh` · `contact_sheet.sh` · `compare_frames.sh` · `speech_bounds.py` · `sync_audio.py` · `map_times.py` · `composite_qa.mjs` · `upload.sh` · `patch_upload_helper.sh` · `find_export.sh` |
 | `templates/` | `story-9x16` (15 s), `landscape-16x9` (20 s, loopable), `explainer-reel-9x16` (NYXON tech reel, 20 s), `talking-head-overlay` (transparent series layer) — filled from a kit |
 | `components/` | `nyxon-x-outro.html` (X-assembly outro), `word-captions.js` (narration + karaoke captions) |

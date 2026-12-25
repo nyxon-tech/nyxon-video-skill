@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — 2026-12-25
+
+GPT as co-director, and ads.
+
+- `scripts/gpt.mjs`: ask GPT for direction or a critique through the user's own Codex CLI (read-only, empty folder).
+- `references/gpt-codirector.md`: who does what, two rounds with question templates, how to judge the answer,
+  image-to-video prompts.
+- `references/ad-video.md`: shape, craft and sizes of ad videos, with the Telegram bot story file.
+- Tools catalogue: Sora removed (closed in 2026).
+
 ## 1.1.0 — 2026-12-08
 
 The NYXON house styles: every edit model shipped on the NYXON Instagram page (~30 videos, Sep–Dec 2026) collected as

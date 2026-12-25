@@ -4,7 +4,7 @@
   "description": "AI agent skill that makes and edits any video — reels, TikTok, Shorts, YouTube, talking heads, motion graphics — with HyperFrames, ChatCut, FFmpeg and local AI tools, in Persian and English; carries the NYXON house styles.",
   "repository": "https://github.com/nyxon-tech/nyxon-video-skill",
   "license": "MIT",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "categories": [
     "ai-skill",
     "video",

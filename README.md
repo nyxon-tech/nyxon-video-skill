@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.0-a8b2ff?style=flat-square&labelColor=161a33" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/version-1.2.0-a8b2ff?style=flat-square&labelColor=161a33" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20any%20agent-a8b2ff?style=flat-square&labelColor=161a33" alt="Claude Code, Codex and any agent">
   <img src="https://img.shields.io/badge/engine-HyperFrames%20%2B%20FFmpeg-7d78ff?style=flat-square&labelColor=161a33" alt="Engine: HyperFrames and FFmpeg">
   <img src="https://img.shields.io/badge/language-English%20%C2%B7%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-3ddc97?style=flat-square&labelColor=161a33" alt="English and Persian">
@@ -46,7 +46,8 @@ to cut on the music, how big the captions, how loud the voice, whether the text 
 **NYXON Video Skill** gives your AI agent that whole playbook plus the scripts to execute it. You talk; the agent
 looks at your footage, writes a timeline, builds it, renders an MP4, checks it (loudness, black frames, a contact
 sheet it actually looks at) and changes exactly what you ask. It works like a hosted AI editor such as ChatCut,
-but **locally, with your brand kit, in Persian or English, with nothing uploaded**.
+but **locally, with your brand kit, in Persian or English, and your footage stays on your machine**. One optional
+step, a second opinion from GPT, sends the question and a contact sheet to OpenAI through your own Codex sign-in.
 
 It is not tied to one brand or topic: colours, logo, font and handles live in swappable **brand kits**. Under the
 hood it uses [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML + GSAP rendered frame-exactly to
@@ -196,6 +197,7 @@ Every key is documented in [references/footage-editing.md](references/footage-ed
 | [Vazirmatn](https://github.com/rastikerdar/vazirmatn) | Persian + Latin font — **bundled** in `assets/fonts/` (OFL) | already here, also copied to your system fonts |
 | headless Chrome + [puppeteer-core](https://github.com/puppeteer/puppeteer) | rendering fallback, screenshots, live WebGL capture | installers |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) · [librosa](https://github.com/librosa/librosa) · Pillow | captions and auto-cut · beat detection · photos/HEIC | `uv run --with …` on first use |
+| Optional: [Codex CLI](https://github.com/openai/codex), signed in | art direction and a critique from GPT (`scripts/gpt.mjs`); without it the agent reviews the sheet itself | you: ChatGPT desktop app or `npm i -g @openai/codex`, then `codex login` |
 | Git + [GitHub CLI](https://cli.github.com) | getting and updating this skill | installers |
 
 `scripts/doctor.sh` checks all of it read-only and prints the fix for anything missing.
@@ -212,7 +214,7 @@ checked catalog of **100+ tools**, each with its link and when to use it:
 | **Click-to-edit AI editors** | ChatCut, CapCut, Descript, Opus Clip, Canva — and where this skill does the same locally |
 | **Footage and pipelines** | FFmpeg, MoviePy, editly, LosslessCut, PySceneDetect, OBS, Kdenlive, Shotcut, DaVinci Resolve |
 | **Speech, voice, music** | faster-whisper, whisper.cpp, WhisperX · ElevenLabs, Piper, Kokoro, F5-TTS · Suno, Udio, Lyria, Stable Audio, MusicGen |
-| **AI video, image, avatars** | Veo, Sora, Runway, Kling, Luma, Pika, Seedance, Hailuo · Wan, LTX-Video, HunyuanVideo · ComfyUI · FLUX · HeyGen, Synthesia, LivePortrait · Real-ESRGAN, rembg, RIFE |
+| **AI video, image, avatars** | Veo, Runway, Kling, Luma, Pika, Seedance, Hailuo · Wan, LTX-Video, HunyuanVideo · ComfyUI · FLUX · HeyGen, Synthesia, LivePortrait · Real-ESRGAN, rembg, RIFE |
 | **Agent skills and lists** | HyperFrames skills, Remotion skills, OpenMontage, agent-video-toolkit, motion-graphics skills, anthropics/skills, awesome-claude-code |
 | **Stock and free assets** | Pexels, Pixabay, Unsplash, Mixkit, Freesound, Coverr, Lucide, Tabler, Simple Icons, Google Fonts |
 
@@ -224,8 +226,8 @@ Production lessons from the HyperFrames skills (captions grouping, seams, motion
 | Path | What |
 | --- | --- |
 | [`SKILL.md`](SKILL.md) | The entry point the agent reads: routing, brief, build, check, deliver, hard rules. |
-| [`references/`](references/README.md) | House styles (9 recipes in `styles/`), owner feedback rules, reference remakes, ChatCut, iPhone HDR, Instagram delivery, video types, footage editing, motion graphics, craft numbers, formats, Persian RTL, audio, capture, render/QA, revisions, brand kits, troubleshooting, tools catalog. |
-| [`scripts/`](scripts) | `doctor` · installers · `new-project` · `ingest` · `beats` · `transcribe` · `autocut` · `build_edit` · `synth_bgm` · `story_score` · `master_audio` · `master_social` · `safezone_check` · `remix_audio` · `screenshot` · `capture_webgl` · `render` · `qa`; [`reel-kit/`](scripts/reel-kit) for talking heads, iPhone HDR and ChatCut. |
+| [`references/`](references/README.md) | House styles (9 recipes in `styles/`), owner feedback rules, reference remakes, ad videos, GPT as co-director, ChatCut, iPhone HDR, Instagram delivery, video types, footage editing, motion graphics, craft numbers, formats, Persian RTL, audio, capture, render/QA, revisions, brand kits, troubleshooting, tools catalog. |
+| [`scripts/`](scripts) | `doctor` · installers · `new-project` · `ingest` · `beats` · `transcribe` · `autocut` · `build_edit` · `synth_bgm` · `story_score` · `master_audio` · `master_social` · `safezone_check` · `remix_audio` · `screenshot` · `gpt` (ask GPT) · `capture_webgl` · `render` · `qa`; [`reel-kit/`](scripts/reel-kit) for talking heads, iPhone HDR and ChatCut. |
 | [`templates/`](templates) | Brand-neutral `story-9x16` (15 s), `landscape-16x9` (20 s, loopable), `explainer-reel-9x16` (tech reel look) and `talking-head-overlay` (transparent series layer). |
 | [`components/`](components) | X-assembly outro, word-by-word narration and karaoke captions. |
 | [`brands/`](brands) | Brand kits: `neutral`, `nyxon`. Copy one to add a client. |

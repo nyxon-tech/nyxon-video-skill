@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.0-a8b2ff?style=flat-square&labelColor=161a33" alt="نسخهٔ 1.1.0">
+  <img src="https://img.shields.io/badge/version-1.2.0-a8b2ff?style=flat-square&labelColor=161a33" alt="نسخهٔ 1.2.0">
   <img src="https://img.shields.io/badge/Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20any%20agent-a8b2ff?style=flat-square&labelColor=161a33" alt="Claude Code، Codex و هر ایجنتی">
   <img src="https://img.shields.io/badge/engine-HyperFrames%20%2B%20FFmpeg-7d78ff?style=flat-square&labelColor=161a33" alt="موتور: HyperFrames و FFmpeg">
   <img src="https://img.shields.io/badge/language-English%20%C2%B7%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-3ddc97?style=flat-square&labelColor=161a33" alt="فارسی و انگلیسی">
@@ -48,7 +48,8 @@
 **اسکیل ویدیوی نیکسون** همهٔ این دانش را به‌اضافهٔ اسکریپت‌های اجرایش به ایجنت شما می‌دهد. شما حرف می‌زنید؛ ایجنت
 فیلم‌ها را می‌بیند، تایم‌لاین می‌نویسد، می‌سازد، MP4 رندر می‌کند، کیفیت را چک می‌کند (بلندی صدا، فریم سیاه، و یک
 برگهٔ پیش‌نمایش که واقعاً نگاهش می‌کند) و دقیقاً همان چیزی را عوض می‌کند که خواسته‌اید. شبیه ویرایشگرهای آنلاین مثل
-ChatCut کار می‌کند، اما **روی سیستم خودتان، با کیت برند خودتان، فارسی یا انگلیسی، بدون آپلود هیچ فایلی**.
+ChatCut کار می‌کند، اما **روی سیستم خودتان، با کیت برند خودتان، فارسی یا انگلیسی، و فیلم‌هایتان روی سیستم خودتان می‌ماند**.
+فقط یک قدم اختیاری، نظر دوم از GPT، سؤال و برگهٔ پیش‌نمایش را با ورود Codex خودتان برای OpenAI می‌فرستد.
 
 به هیچ برند یا موضوع خاصی محدود نیست: رنگ، لوگو، فونت و آیدی‌ها در **کیت‌های برند** قابل‌تعویض هستند. در پشت صحنه از
 [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML و GSAP که فریم‌به‌فریم دقیق به ویدیو تبدیل می‌شود)،
@@ -202,6 +203,7 @@ bash scripts/render.sh ~/videos/my-reel My-Reel                                 
 | [وزیرمتن](https://github.com/rastikerdar/vazirmatn) | فونت فارسی و لاتین — **داخل** `assets/fonts/` (OFL) | از قبل هست |
 | کروم بدون رابط و [puppeteer-core](https://github.com/puppeteer/puppeteer) | رندر جایگزین، اسکرین‌شات، ضبط WebGL زنده | نصب‌کننده‌ها |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) · [librosa](https://github.com/librosa/librosa) · Pillow | زیرنویس و حذف مکث · تشخیص ضرب · عکس و HEIC | `uv run --with …` در اولین استفاده |
+| اختیاری: [Codex CLI](https://github.com/openai/codex) واردشده | نظر و نقد GPT دربارهٔ طرح (`scripts/gpt.mjs`)؛ بدون آن، ایجنت خودش برگهٔ پیش‌نمایش را نقد می‌کند | خودتان: اپ دسکتاپ ChatGPT یا `npm i -g @openai/codex`، بعد `codex login` |
 | گیت و [GitHub CLI](https://cli.github.com) | گرفتن و به‌روزرسانی اسکیل | نصب‌کننده‌ها |
 
 `scripts/doctor.sh` همهٔ این‌ها را فقط‌خواندنی بررسی می‌کند و برای هر کمبود، دستور رفعش را می‌نویسد.
@@ -218,7 +220,7 @@ bash scripts/render.sh ~/videos/my-reel My-Reel                                 
 | **ویرایشگرهای هوش مصنوعی کلیکی** | ChatCut، CapCut، Descript، Opus Clip، Canva — و جایی که این اسکیل همان کار را محلی انجام می‌دهد |
 | **فیلم و پایپ‌لاین** | FFmpeg، MoviePy، editly، LosslessCut، PySceneDetect، OBS، Kdenlive، Shotcut، DaVinci Resolve |
 | **گفتار، صدا، موزیک** | faster-whisper، whisper.cpp، WhisperX · ElevenLabs، Piper، Kokoro، F5-TTS · Suno، Udio، Lyria، Stable Audio، MusicGen |
-| **ویدیو، تصویر و آواتار هوش مصنوعی** | Veo، Sora، Runway، Kling، Luma، Pika، Seedance، Hailuo · Wan، LTX-Video، HunyuanVideo · ComfyUI · FLUX · HeyGen، Synthesia، LivePortrait · Real-ESRGAN، rembg، RIFE |
+| **ویدیو، تصویر و آواتار هوش مصنوعی** | Veo، Runway، Kling، Luma، Pika، Seedance، Hailuo · Wan، LTX-Video، HunyuanVideo · ComfyUI · FLUX · HeyGen، Synthesia، LivePortrait · Real-ESRGAN، rembg، RIFE |
 | **اسکیل‌ها و لیست‌های ایجنت** | اسکیل‌های HyperFrames و Remotion، OpenMontage، agent-video-toolkit، اسکیل‌های موشن گرافیک، anthropics/skills، awesome-claude-code |
 | **منابع رایگان** | Pexels، Pixabay، Unsplash، Mixkit، Freesound، Coverr، Lucide، Tabler، Simple Icons، Google Fonts |
 
@@ -230,8 +232,8 @@ bash scripts/render.sh ~/videos/my-reel My-Reel                                 
 | مسیر | چیست |
 | --- | --- |
 | [`SKILL.md`](SKILL.md) | نقطهٔ ورود ایجنت: مسیریابی، بریف، ساخت، چک، تحویل، قوانین. |
-| [`references/`](references/README.md) | سبک‌های نیکسون (۹ دستور در `styles/`)، قانون‌های بازخورد تیم، ریمیک رفرنس، ChatCut، نور آیفون (HDR)، تحویل اینستاگرام، انواع ویدیو، ادیت فیلم، موشن گرافیک، اعداد حرفه‌ای، قالب‌ها، فارسی، صدا، ضبط، رندر و کنترل کیفیت، اصلاحیه، کیت برند، عیب‌یابی، فهرست ابزارها. |
-| [`scripts/`](scripts) | دکتر، نصب‌کننده‌ها، ساخت پروژه، ورود فیلم، ضرب، زیرنویس، حذف مکث، سازندهٔ ادیت، موزیک، مسترینگ، اسکرین‌شات، ضبط WebGL، رندر، کنترل کیفیت، موزیک داستانی، مسترینگ ‎-14 LUFS، چک safe zone، ریمیکس صدا؛ پوشهٔ [`reel-kit/`](scripts/reel-kit) برای ویدیوی صحبتی، نور آیفون و ChatCut. |
+| [`references/`](references/README.md) | سبک‌های نیکسون (۹ دستور در `styles/`)، قانون‌های بازخورد تیم، ریمیک رفرنس، ویدیوی تبلیغاتی، GPT به‌عنوان کارگردان دوم، ChatCut، نور آیفون (HDR)، تحویل اینستاگرام، انواع ویدیو، ادیت فیلم، موشن گرافیک، اعداد حرفه‌ای، قالب‌ها، فارسی، صدا، ضبط، رندر و کنترل کیفیت، اصلاحیه، کیت برند، عیب‌یابی، فهرست ابزارها. |
+| [`scripts/`](scripts) | دکتر، نصب‌کننده‌ها، ساخت پروژه، ورود فیلم، ضرب، زیرنویس، حذف مکث، سازندهٔ ادیت، موزیک، مسترینگ، اسکرین‌شات، پرسیدن از GPT، ضبط WebGL، رندر، کنترل کیفیت، موزیک داستانی، مسترینگ ‎-14 LUFS، چک safe zone، ریمیکس صدا؛ پوشهٔ [`reel-kit/`](scripts/reel-kit) برای ویدیوی صحبتی، نور آیفون و ChatCut. |
 | [`templates/`](templates) | قالب‌های `story-9x16` (۱۵ ثانیه)، `landscape-16x9` (۲۰ ثانیه، قابل لوپ)، `explainer-reel-9x16` (سبک ریلز توضیحی) و `talking-head-overlay` (لایهٔ شفاف سری صحبتی). |
 | [`components/`](components) | اوترو مونتاژ X، روایت کلمه‌به‌کلمه و کپشن کارائوکه. |
 | [`brands/`](brands) | کیت‌های برند: `neutral` و `nyxon`. برای مشتری جدید یکی را کپی کنید. |

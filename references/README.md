@@ -6,6 +6,8 @@
 | [owner-preferences.md](owner-preferences.md) | Before any NYXON work — feedback the team gave that became rules (pace, tone, audio, length) |
 | [reference-remake.md](reference-remake.md) | The user drops a reel from another page and says "make one like this" |
 | [video-types.md](video-types.md) | Deciding structure, length and route for **any** kind of video (reels, TikTok, Shorts, YouTube, podcasts, tutorials, ads, loops, lyric videos …) |
+| [ad-video.md](ad-video.md) | An ad: hook, proof, one action; Instagram and Telegram sizes, bot story file |
+| [gpt-codirector.md](gpt-codirector.md) | Every designed video: ask GPT for direction and a critique; image-to-video prompts |
 | [footage-editing.md](footage-editing.md) | The user gives clips/photos/recordings — `ingest` → `autocut` → `edit.json` → `build_edit` |
 | [chatcut.md](chatcut.md) | The edit must stay editable in ChatCut — import, call shapes, Persian captions, MG fonts, export |
 | [hdr-iphone.md](hdr-iphone.md) | iPhone footage (HLG / Dolby Vision) — faces too bright, washed out, clips don't match |
