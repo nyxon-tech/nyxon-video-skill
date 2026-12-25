@@ -24,6 +24,7 @@ recipes, with their templates, tools and the team's feedback.
 - References extended: audio (score, social master, voice sync, keep talking-head audio), troubleshooting (lessons
   from shipped reels, Windows), Persian bidi gotchas, video types; prompts for each house style (fa + en).
 - Fixes: shell scripts fall back to `python` where `python3` is the Windows Store stub.
+- 2026-12-25: the repository is public, under the MIT license; parts made by others are listed in `THIRD_PARTY.md`.
 
 ## 1.0.0 — 2026-12-07
 

@@ -1,5 +1,5 @@
 import re, sys
-root = "/Users/emad/Documents/GitHub/video-edit"
+root = "/path/to/video-edit"
 tpl = open(f"{root}/tools/story.template.html").read()
 svg = open(f"{root}/videos/nyxon-expo-story/assets/brand/nyxon-logo-dark-mode.svg").read()
 inner = re.search(r'<svg[^>]*>(.*)</svg>', svg, re.S).group(1)

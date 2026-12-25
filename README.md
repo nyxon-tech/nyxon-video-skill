@@ -10,12 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-a8b2ff?style=flat-square&labelColor=161a33" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/version-1.1.0-a8b2ff?style=flat-square&labelColor=161a33" alt="Version 1.1.0">
   <img src="https://img.shields.io/badge/Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20any%20agent-a8b2ff?style=flat-square&labelColor=161a33" alt="Claude Code, Codex and any agent">
   <img src="https://img.shields.io/badge/engine-HyperFrames%20%2B%20FFmpeg-7d78ff?style=flat-square&labelColor=161a33" alt="Engine: HyperFrames and FFmpeg">
   <img src="https://img.shields.io/badge/language-English%20%C2%B7%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-3ddc97?style=flat-square&labelColor=161a33" alt="English and Persian">
-  <img src="https://img.shields.io/badge/repo-private-ff7ab6?style=flat-square&labelColor=161a33" alt="Private repository">
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-proprietary-f3f0e8?style=flat-square&labelColor=161a33" alt="Proprietary license"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-f3f0e8?style=flat-square&labelColor=161a33" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -36,8 +35,8 @@
   <a href="#license">License</a>
 </p>
 
-> **Private repository** of the Nyxon team. It holds no passwords or keys. Brand kits of clients stay out of it
-> unless the client agreed. Do not share it outside the team.
+> **Free to use, change and share** under the [MIT license](LICENSE). The house styles are the ones the Nyxon team
+> really works with; swap the brand kit for your own.
 
 ## <a name="what"></a>What it is
 
@@ -109,10 +108,10 @@ and `new-project.sh <dir> talking-head`.
 
 ## <a name="start"></a>Quick start
 
-**1. Get it** (you need access to `nyxon-tech`):
+**1. Get it:**
 
 ```bash
-gh repo clone nyxon-tech/nyxon-video-skill ~/nyxon-video-skill
+git clone https://github.com/nyxon-tech/nyxon-video-skill.git ~/nyxon-video-skill
 ```
 
 **2. Install everything** (Node 22+, FFmpeg, Python, uv, headless Chrome, HyperFrames skills, Vazirmatn) and link
@@ -245,10 +244,10 @@ Production lessons from the HyperFrames skills (captions grouping, seams, motion
 
 ## <a name="license"></a>License
 
-**Proprietary. All rights reserved.** © 2026 Nyxon. This repository is private and is not open source; no right to
-use, copy, modify or share it is granted except to the people the owner has given access. Third-party components
-keep their own licenses: Vazirmatn (SIL OFL 1.1, `assets/fonts/OFL.txt`), GSAP (GreenSock standard license),
-HyperFrames and every tool in the catalog under their own terms. Read [`LICENSE`](LICENSE).
+[MIT](LICENSE) © 2026 NYXON: use it, change it, share it, also in paid work; keep the copyright notice.
+
+Parts made by others keep their own licenses, listed in [`THIRD_PARTY.md`](THIRD_PARTY.md): Vazirmatn, GSAP and
+HyperFrames. The license does not cover the NYXON name and logo (`brands/nyxon/`): put your own brand kit on your videos.
 
 ---
 

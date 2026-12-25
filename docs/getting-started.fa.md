@@ -12,13 +12,12 @@
 
 ## ۲. گرفتن اسکیل
 
-این ریپو خصوصی است؛ باید به اورگانیزیشن `nyxon-tech` در گیت‌هاب دسترسی داشته باشید.
+ریپو عمومی است و حساب گیت‌هاب نمی‌خواهد:
 
 </div>
 
 ```bash
-gh auth login
-gh repo clone nyxon-tech/nyxon-video-skill ~/nyxon-video-skill
+git clone https://github.com/nyxon-tech/nyxon-video-skill.git ~/nyxon-video-skill
 ```
 
 <div dir="rtl">

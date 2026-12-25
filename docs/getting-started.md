@@ -10,13 +10,9 @@ Use whichever you like:
 
 ## 2. Get this skill
 
-This repository is private: you need access to the `nyxon-tech` organisation on GitHub.
-
 ```bash
-gh auth login                                   # once, if you use the GitHub CLI
-gh repo clone nyxon-tech/nyxon-video-skill ~/nyxon-video-skill
+git clone https://github.com/nyxon-tech/nyxon-video-skill.git ~/nyxon-video-skill
 ```
-(or `git clone https://github.com/nyxon-tech/nyxon-video-skill.git ~/nyxon-video-skill`)
 
 ## 3. Install everything it needs (one command)
 

@@ -1,7 +1,7 @@
 """Build videos/nyxon-booth-loop/index.html from tools/booth.template.html."""
 import re
 
-root = "/Users/emad/Documents/GitHub/video-edit"
+root = "/path/to/video-edit"
 proj = f"{root}/videos/nyxon-booth-loop"
 tpl = open(f"{root}/tools/booth.template.html").read()
 

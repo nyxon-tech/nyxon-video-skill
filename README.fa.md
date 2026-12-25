@@ -12,12 +12,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-a8b2ff?style=flat-square&labelColor=161a33" alt="نسخهٔ 1.0.0">
+  <img src="https://img.shields.io/badge/version-1.1.0-a8b2ff?style=flat-square&labelColor=161a33" alt="نسخهٔ 1.1.0">
   <img src="https://img.shields.io/badge/Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20any%20agent-a8b2ff?style=flat-square&labelColor=161a33" alt="Claude Code، Codex و هر ایجنتی">
   <img src="https://img.shields.io/badge/engine-HyperFrames%20%2B%20FFmpeg-7d78ff?style=flat-square&labelColor=161a33" alt="موتور: HyperFrames و FFmpeg">
   <img src="https://img.shields.io/badge/language-English%20%C2%B7%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-3ddc97?style=flat-square&labelColor=161a33" alt="فارسی و انگلیسی">
-  <img src="https://img.shields.io/badge/repo-private-ff7ab6?style=flat-square&labelColor=161a33" alt="ریپوی خصوصی">
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-proprietary-f3f0e8?style=flat-square&labelColor=161a33" alt="لایسنس اختصاصی"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-f3f0e8?style=flat-square&labelColor=161a33" alt="لایسنس MIT"></a>
 </p>
 
 <p align="center">
@@ -38,8 +37,8 @@
   <a href="#license">لایسنس</a>
 </p>
 
-> **ریپوی خصوصی** تیم نیکسون. هیچ رمز یا کلیدی داخلش نیست. کیت برند مشتری‌ها فقط با رضایت خودشان اضافه می‌شود.
-> بیرون از تیم به اشتراک نگذارید.
+> **استفاده، تغییر و اشتراک‌گذاری آزاد است**، با [لایسنس MIT](LICENSE). سبک‌ها همان‌هایی‌اند که تیم نیکسون واقعاً با
+> آن‌ها کار می‌کند؛ کیت برند خودتان را جایش بگذارید.
 
 ## <a name="what"></a>این چیست
 
@@ -107,12 +106,12 @@ FFmpeg، Whisper و چند ابزار کوچک پایتون و Node استفاد
 
 ## <a name="start"></a>شروع سریع
 
-**۱. گرفتن اسکیل** (به دسترسی `nyxon-tech` نیاز دارید):
+**۱. گرفتن اسکیل:**
 
 </div>
 
 ```bash
-gh repo clone nyxon-tech/nyxon-video-skill ~/nyxon-video-skill
+git clone https://github.com/nyxon-tech/nyxon-video-skill.git ~/nyxon-video-skill
 ```
 
 <div dir="rtl">
@@ -250,9 +249,10 @@ bash scripts/render.sh ~/videos/my-reel My-Reel                                 
 
 ## <a name="license"></a>لایسنس
 
-**اختصاصی. همهٔ حقوق محفوظ است.** © ۲۰۲۶ نیکسون. این ریپو خصوصی و غیرمتن‌باز است؛ هیچ حقی برای استفاده، کپی، تغییر
-یا اشتراک داده نمی‌شود مگر به افرادی که مالک دسترسی داده است. اجزای دیگران لایسنس خودشان را دارند: وزیرمتن
-(SIL OFL 1.1)، GSAP (لایسنس استاندارد GreenSock)، HyperFrames و همهٔ ابزارهای فهرست با شرایط خودشان. [`LICENSE`](LICENSE) را بخوانید.
+[لایسنس MIT](LICENSE)، © ۲۰۲۶ نیکسون: استفاده کنید، تغییر دهید و به اشتراک بگذارید، حتی در کار پولی؛ فقط متن کپی‌رایت را نگه دارید.
+
+بخش‌هایی که کار دیگران است لایسنس خودش را دارد و در [`THIRD_PARTY.md`](THIRD_PARTY.md) آمده است: وزیرمتن، GSAP و
+HyperFrames. نام و لوگوی نیکسون (`brands/nyxon/`) جزو این لایسنس نیست؛ روی ویدیوهایتان کیت برند خودتان را بگذارید.
 
 ---
 

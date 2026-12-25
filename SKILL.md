@@ -14,7 +14,7 @@ description: >
   masters to -14 LUFS for Instagram. Use whenever someone asks to make, edit, cut, caption, resize, re-time, add
   music to, or render a video or animation, turn photos into a reel, says «مثل قبلی‌ها» / «همین سبک» / «یکی مثل
   این بساز», or asks which video tools/AI to use.
-license: Proprietary (Nyxon internal)
+license: MIT
 metadata:
   short-description: Any video, any topic — motion graphics and footage editing for AI agents
   project: NYXON Video Skill
